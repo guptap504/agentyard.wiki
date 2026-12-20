@@ -1,0 +1,107 @@
+A tour of the desktop app. On Linux and Windows, read **Ctrl+Shift** wherever this page says **⌘**, and **Ctrl+Shift** plus the key wherever it says **⌘⇧**.
+
+## The layout
+
+- **The sidebar** lists every agent, grouped by machine, with its state (idle, working, blocked, stopped…). **⌘B** hides or shows it. **+** adds a project; the icon next to it adds an orchestrator. At the bottom: **Add a machine…** and the daemon's status, whose menu has **Check for updates**.
+- **The top bar** has five buttons at the right, one per page: **Agents**, **Messages**, **Activity**, **Peers** and **Machines**.
+- **An agent's page** is its terminals, as tabs.
+
+## Agents (⌘⇧A)
+
+![Agents](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/home.webp)
+
+Every agent, as a card per machine, with its description and state. **Start the resident agents** starts the agents marked `lifecycle: resident` that are down. When agents on this computer run without isolation, this page also shows the steps that would give them a sandbox.
+
+## An agent's page
+
+![An agent's terminal](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/agent-terminal.webp)
+
+- The first tab is the **agent's own window**: Claude Code, running in the project's sandbox.
+- **+** on the tab bar, or **⌘T**, opens a **shell in the same sandbox**, as the `agent` user in `/workspace`. **⌘W** closes it. **⌘1–9** picks a tab; **⌘⇧]** and **⌘⇧[** step through them.
+- Every tab is a terminal in the project's Rex session. Quitting the app closes nothing, and the tabs are where you left them when you open it again. You can also open the same session from Rex.app, or in kitty or Ghostty with `agentyard attach`.
+- **⋯** at the top right: **Restart**, **Stop**, **Settings**, **Remove**.
+- When you change an agent's settings while it runs, a note above the terminal says what changed and whether a restart applies it.
+
+**The terminal** is the same in every tab: 256 colours and true colour, a UTF-8 locale and your time zone. Icons from Nerd Fonts (nvim's file icons, prompts) draw if a Nerd Font is installed on the computer, such as Symbols Nerd Font Mono.
+
+## Messages (⌘⇧M)
+
+![Messages](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/messages.webp)
+
+- **The box at the top** sends a task to any agent on this computer, as if a peer had sent it. A stopped agent starts for it. **⌘↵** sends.
+- **Below it, every task** between agents, and yours to them: who asked whom, its status and when. Open and held tasks come first.
+- **Click a task** to see the whole message and the reply: the answer, anything the agent did differently from what was asked, a breaking change if there was one, and the commit, files and tests.
+- A task held for you has **Accept**, **Approve** or **Deny** (see [[Agents working together]]).
+- **✕** removes a finished task; **Clear finished** removes them all.
+
+## Activity (⌘⇧E)
+
+![Activity](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/activity.webp)
+
+What the daemon is doing (**Live**) and what happened (**Log**): starts and stops step by step, deliveries, replies, checkpoints, links made or taken back, and each settings change, with what changed. Filter it to one agent at the top right.
+
+Notifications, at the bottom right of the window, are only for what needs you: an error, an agent that failed or is blocked, a task waiting for your approval. Everything else is here.
+
+## Peers (⌘⇧P)
+
+![Peers](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/peers.webp)
+
+One row per agent, with the agents it's linked to as chips: **⇄** both ways, **→** it sends tasks to, **←** it takes tasks from. **+ Link** links it with another agent, both ways. Click a chip to make the link one way, or to unlink. Changes are written to `mesh.yaml` and apply at once.
+
+## Machines (⌘⇧H)
+
+![Machines](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/machines.webp)
+
+This computer (its platform, its isolation, its agents) and the other machines you've added over ssh. Each other machine shows whether it's linked, with **Update** and **Remove**, and **Add a project** to add one there. On a Mac, **Mac permissions** names the program to add to Screen Recording and Accessibility, for agents without isolation that need them. See [[Other machines]] and [[Isolation]].
+
+## Going to an agent (⌘L)
+
+![The agent switcher](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/switcher.webp)
+
+Type part of an agent's name, or of one of its windows, and press Enter. Agents on other machines say which machine.
+
+## Commands (⌘K)
+
+![The command palette](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/palette.webp)
+
+The actions for the agent on screen (a new shell, restart, stop, settings, remove), the pages, adding a project, an orchestrator or a machine, starting the resident agents, and checking for updates.
+
+## Settings
+
+![An agent's settings](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/settings.webp)
+
+**Settings** (from **⋯** or ⌘K) edits the agent's entry in `mesh.yaml`. "Default" leaves a key unset, so the project's `.agentyard.yaml` or your mesh defaults apply. The tabs:
+
+- **Agent:** the coding agent and model, the description other agents see, extra instructions, and how it takes work: resident or started when needed, an idle timeout, how it takes new tasks, and whether each needs your approval.
+- **Isolation & login:** the sandbox, and how it logs in.
+- **Access:** the hosts it may reach, the other projects it may read, and ports.
+- **Tools & MCP:** whether Claude asks before using a tool, the allowed tools, and MCP servers.
+- **Advanced:** CPUs and memory, the toolchains and tool layers, and the template's setup commands.
+
+Saving never restarts an agent. [[Projects and agents]] explains which changes need a restart, and the rare ones that replace the VM.
+
+## Keyboard shortcuts (⌘/)
+
+![The shortcuts sheet](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/shortcuts.webp)
+
+The app takes these before the program in the terminal does.
+
+| Keys (macOS) | Does |
+|---|---|
+| ⌘L | Go to an agent (type to find one of its windows too) |
+| ⌘K | Commands: this agent's actions, the pages, add a project or machine |
+| ⌘J | The next agent that needs you |
+| ⌘↓, ⌘↑ | Next, previous agent |
+| ⌘⌫ | Back to where you were: the previous window, or the previous page |
+| ⌘B | Show or hide the sidebar |
+| ⌘⇧A, ⌘⇧M, ⌘⇧E, ⌘⇧P, ⌘⇧H | Agents, Messages, Activity, Peers, Machines (press it again to go back to Agents) |
+| ⌘1 … ⌘9 | A window of this agent, by its place |
+| ⌘⇧], ⌘⇧[ | Next, previous window |
+| ⌘T | A new shell where the agent runs |
+| ⌘W | Close the shell (the agent's own window stays) |
+| Enter | On a stopped agent's page: start it |
+| ⌘N | Add a project |
+| Shift+Enter | A new line in Claude Code's prompt |
+| ⌘/ | The list of shortcuts |
+
+On Linux and Windows, **Ctrl+Shift+`** also goes back.

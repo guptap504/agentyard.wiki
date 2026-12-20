@@ -1,0 +1,74 @@
+Each agent runs in a sandbox, chosen per agent. By default it gets the best this machine can run. Everything is set up as your user: agentyard never runs anything as root.
+
+## The options
+
+| | What it is | Strength | Where it runs |
+|---|---|---|---|
+| **MicroVM** (`vm`) | A smolvm Linux VM of its own: its own kernel, only its project and the folders you share, a network that reaches only its allowlist | The strongest | macOS on Apple silicon; Linux with a `/dev/kvm` you can open |
+| **gVisor** (`gvisor`) | A rootless gVisor sandbox: its own kernel in user space answers the agent's system calls | Strong | Linux, when there's no usable hypervisor (most cloud VMs) |
+| **Dev container** (`devcontainer`) | A Docker or Podman container, from a `devcontainer.json` agentyard writes itself | Shares the kernel | Anywhere with Docker or Podman; never the default |
+| **None** (`none`) | Your own Claude Code in the project folder, as you | No isolation | Anywhere |
+
+![Choosing isolation when adding an orchestrator](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/add-orchestrator.webp)
+
+In the app, the choice is a set of cards (Add a project › Isolation & login, and the same tab in Settings). Each card says what the option gives, and when one isn't available, why, and what would make it so. In `mesh.yaml` it's `isolation:` on the agent's entry; unset means the best the machine has. `isolation: vm` refuses to start on a machine without microVMs rather than fall back. A repo's `.agentyard.yaml` can't set it.
+
+## What every sandbox shares
+
+- **Folders:** the project at `/workspace`, read-write. Other projects only when the agent `reads` them, read-only.
+- **The network:** only the hosts on the agent's egress allowlist. Everything else is refused, and the refusals are logged.
+- **Credentials:** the agent only ever holds a placeholder. The real token is put in on its way out to the API (see [[Logins and credentials]]).
+- **Your git identity, the time zone, the env and ports** you forward.
+
+## MicroVMs
+
+The default on a Mac with Apple silicon, and on Linux with `/dev/kvm`. Each agent's VM is about 0.6 GB on disk, growing with what the agent installs; agents with the same toolchain share a template. A shell you open (⌘T) is a login shell in the VM, as the `agent` user, in `/workspace`.
+
+**Linux, no access to `/dev/kvm`?** The app shows the admin step, for example `sudo usermod -aG kvm $USER`, with a **Copy** button. Run it, log out and back in, then press **Check again**.
+
+## gVisor
+
+The default on Linux without a usable hypervisor. Setup installs gVisor into `~/.agentyard/runtime/gvisor` (about 77 MB) and checks that a rootless sandbox starts. No Docker, no daemon, no root.
+
+- The sandbox has no network of its own, only `lo`: egress goes through agentyard's relay, with the same allowlist and credential swap as a VM.
+- The agent is the sandbox's root, mapped to your account, so the files it writes are yours.
+- Anything outside the shared folders (packages it installs, `/tmp`) is lost when it stops. Builds are slower than in a VM.
+- CPU and memory limits aren't enforced (a rootless sandbox gets no cgroup of its own); the settings say so.
+- Not available: agy, `rex: vm`, ephemeral workers.
+
+**Ubuntu 24.04 and later** block the user namespaces gVisor needs. Setup writes an AppArmor profile for it and shows the one admin command that installs it. Until then, agents run without isolation.
+
+## Dev containers
+
+You don't need a `devcontainer.json`: agentyard writes one from the agent's settings into `~/.agentyard/containers/<agent>/`, where the agent can't change it, and runs it with the devcontainer CLI (setup installs a pinned copy, and Node if yours is older than 22.12).
+
+- The container has no network (`--network=none`), no capabilities and `no-new-privileges`. Egress goes through agentyard's proxy, with the allowlist and the credential swap; tools must honour `HTTPS_PROXY`.
+- On a Mac the engine runs in its own Linux VM (OrbStack, Docker Desktop…), so an escape lands in that VM. With rootful Docker on Linux, an escape is root on that machine, and the app says so.
+- **Rootless Docker on Linux works, with a warning.** The agent's uid inside is a subordinate uid outside, so agentyard shares the folders with it through ACLs and gives its files back to you when it stops. Rootless Podman maps the agent to your own account and avoids this.
+- Not available: agy, `rex: vm`, ephemeral workers, and `auth: login`.
+
+## No isolation
+
+When the machine has no sandbox, or you pick `isolation: none`, the agent is your own Claude Code, started in its project folder in the project's Rex session. It can read and change everything your account can, so:
+
+- Claude asks before each tool use, unless the agent's spec sets `permissions: skip`;
+- every start, the add dialog and the Agents page say that it isn't isolated, and why;
+- where an admin step would give it a sandbox, the Agents page shows that step.
+
+Even unisolated, the agent never holds your credential: agentyard's swap proxy puts the token in on its way to Anthropic.
+
+Not available without a sandbox: agy, `rex: vm`, orchestrators and ephemeral workers.
+
+### On a Mac: screenshots and computer use
+
+An unisolated agent that takes screenshots or uses computer use needs **Screen Recording** and **Accessibility** (called Device Control and Data Access on newer macOS). macOS gives these to whichever app is responsible for a process. A terminal app like kitty vouches for everything run in it, but in a Rex session macOS judges each program by itself, and never asks for these two on its own.
+
+So add the agent's program to both lists yourself. **Machines › This computer › Mac permissions** names the file (for Claude Code, the one `~/.agentyard/runtime/bin/claude` links to), with **Show in Finder**, **Copy path**, and a link to each list in System Settings. In each list, click **+**, press ⌘⇧G, paste the path, and switch it on. A running agent gets it at its next restart. An update of Claude Code moves the file, so add the new one then.
+
+## Checking a machine
+
+```sh
+agentyard setup --check     # what this machine has, and what it would use; changes nothing
+agentyard setup             # set up now, e.g. after an admin step
+agentyard daemon restart    # switch to what's now available (agents keep running)
+```

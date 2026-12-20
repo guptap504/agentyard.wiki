@@ -1,0 +1,97 @@
+An **agent** is a coding agent (Claude Code, or agy) bound to one project folder. It runs in that project's sandbox and in that project's Rex session.
+
+## Two config files
+
+| File | Whose | What it says |
+|---|---|---|
+| `~/.agentyard/mesh.yaml` | Yours, personal | Which projects exist and where, who may message whom (`peers`), what each may read (`reads`), how each logs in (`auth`), and your policy: `lifecycle`, `isolation`, `inbound`, `approval_required`… |
+| `<project>/.agentyard.yaml` | The repo's, checked in (optional) | What the agent needs: harness and model, MCP servers, toolchain, resources, egress, windows. |
+
+A project doesn't need an `.agentyard.yaml`: adding it writes what agentyard detects into your `mesh.yaml` entry. A mesh entry can override any key of the repo's spec.
+
+**A repo can never grant itself access.** It can't set `peers`, `auth`, `reads`, `isolation` or your policy keys, so cloning a repo with a hostile `.agentyard.yaml` can't link it to your other agents or lower its sandbox. When you add a project, agentyard prints the hosts and MCP servers the repo asks for.
+
+`agentyard spec <project>` shows the resolved settings, with where each value came from. [[Configuration]] lists every key.
+
+## When agents start and stop
+
+`lifecycle` in the agent's mesh entry (in the app: Settings › Agent › Runs):
+
+- **`on-demand`** (the default): it starts when you open it, or when a task arrives for it.
+- **`resident`**: `agentyard up`, and **Start the resident agents** in the app, start it. Use it for agents others rely on.
+- **`ephemeral`**: a fresh worker per task, each in its own VM with its own clone of the project on a new branch. `ephemeral: { max_parallel: 3, base: head, keep_failed: false }` sets how many run at once, what each branch starts from, and whether a failed worker is kept for you to look at. `agentyard discard <project>#<task>` removes one now. Workers need a microVM.
+
+A new agent starts as soon as you add it in the app.
+
+**agentyard never stops an agent on its own.** Only you do: Stop in the app, `agentyard stop`, `agentyard down`, closing the agent's own window, or `/exit` in it. Stopping or restarting the daemon leaves every agent running; the next daemon adopts them. The one exception is opt-in: `idle_timeout: 30m` stops an agent that agentyard started for a message and that you never touched, once it's been idle that long.
+
+A stop fails the agent's in-flight tasks back to their senders, as "stopped by user".
+
+## Sessions are persistent
+
+Every agent's windows are terminals in a Rex session, held by the Rex server, not by the app. Quit the app, restart the daemon or close Rex.app, and the agent, its shells and whatever runs in them carry on. Reopen the app (or `agentyard attach`, or Rex.app) and they're where you left them.
+
+Claude Code's conversation lives in the agent's state folder (`~/.agentyard/state/<project>`), so a restart continues it (`--continue`). `session: fresh` in the spec starts a new conversation each time instead. `agentyard reset <project> --yes` wipes the state: logins and history.
+
+## States
+
+| State | Means |
+|---|---|
+| `building` | Its template is being built, before its first start |
+| `starting` | Coming up, step by step (the Activity page and `agentyard events` show each step) |
+| `idle` | At its prompt, waiting |
+| `working` | In a turn |
+| `waiting` | At its prompt, with background tasks still running |
+| `blocked` | A permission prompt, a question or a dialog is on screen: it needs you |
+| `error` | It failed to start, or its last turn failed; the reason says what to do |
+| `stopped` | Not running |
+| `unknown` | The daemon isn't running or just restarted, so it hasn't heard from the agent yet |
+
+**⌘J** in the app goes to the next agent that needs you.
+
+## Every tab runs in the sandbox
+
+Claude runs on Linux in the project's sandbox, so the other tabs of its session do too: `agentyard shell <project>`, ⌘T in the app, the spec's `windows:`, and a plain tab you open in the session from Rex.app (agentyard swaps it for a sandbox shell before you type). That way a shell you open sees exactly what the agent sees.
+
+When you want a shell on your own computer instead:
+
+- `agentyard shell <project> --host`: a shell in the project folder on your computer;
+- a window with `host: true` in `windows:` (for example `logs: { host: true, cmd: [tail, -f, log] }`);
+- `tabs: host` on the project in `mesh.yaml`, which stops agentyard swapping Rex.app's tabs.
+
+An orchestrator has no folder of its own, so its `--host` shell opens in your home folder.
+
+`rex: vm` (in `mesh.yaml` only) goes further: the project's whole Rex session lives on a Rex server inside its VM, so every tab is a Linux shell from the start.
+
+## Toolchains and templates
+
+Each sandbox starts from a **template**: a Debian base with git, curl, ripgrep, make, a C toolchain (`build-essential`) and vim, plus what the project needs. Adding a project detects that from its files:
+
+| Files | Gets |
+|---|---|
+| `go.mod` | Go, at the `toolchain` line's version, else the newest patch of the `go` line |
+| `package.json` (and `.nvmrc`, `.node-version`, `engines`, `packageManager`) | Node, and pnpm, yarn or bun from the lockfile |
+| `pyproject.toml`, `requirements.txt`, `uv.lock`, `environment.yml` | Python, through **uv**, **pyenv** or **conda** (conda for an `environment.yml`, else uv, unless you pick) |
+| `Cargo.toml` (and `rust-toolchain.toml`) | Rust, with rustfmt and clippy |
+| `Gemfile`, `pom.xml`, `build.gradle`, `CMakeLists.txt` | Ruby, Java with Maven, CMake |
+
+Go, Node, Python, Rust and Claude Code itself come as **tool layers**: read-only folders filled once per version and shared by every agent that uses them, so ten Go projects don't hold ten copies of Go. Agents with the same toolchain share one template too.
+
+In the app, the toolchains are checkboxes when you add a project and in Settings › Advanced. From the command line, `agentyard detect <project>` shows what detection would change, and `--apply` writes it. Detection also adds the hosts each package manager needs to the agent's egress allowlist (`proxy.golang.org`, `registry.npmjs.org`, `pypi.org`…).
+
+The first start with a new template builds it, about a minute plus downloads. `agentyard build` builds missing templates ahead of time.
+
+## When a VM restarts
+
+Changing an agent's settings never restarts it. Its page shows what changed above the terminal, and **Restart** applies it.
+
+A restart restarts only the agent (Claude, with its conversation) in the same VM, so shells and whatever runs in them carry on. The VM itself is replaced only when something it was created with changed:
+
+- its template: the image, the setup commands, MCP packages, the harness version;
+- its VM settings: folders, network, ports, tool layers, CPUs, memory.
+
+Replacing it closes its shells and loses anything installed outside `/workspace` (the project folder). The app says so and asks first.
+
+## Removing a project
+
+**Remove** in the app, or `agentyard remove <project>`, takes it out of `mesh.yaml`. The agent must be stopped (`--stop` stops it first). It leaves the VM, the state folder and the template behind, which `agentyard clean` removes later; `--purge` deletes them at once. The project folder itself is never touched.
