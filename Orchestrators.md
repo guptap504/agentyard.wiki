@@ -1,4 +1,4 @@
-An **orchestrator** is an agent with no project of its own. It reads the projects it coordinates, plans changes across them, and sends each agent its part. It can also start and stop those agents, and manage agentyard for you.
+An **orchestrator** is an agent with no project of its own. It learns about the projects it coordinates from their agents, plans changes across them, and sends each agent its part. It can also start and stop those agents, and manage agentyard for you.
 
 ## Adding one
 
@@ -6,7 +6,7 @@ In the app: the lead icon next to the sidebar's **+**, or ⌘K › **Add an orch
 
 ![Add an orchestrator](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/add-orchestrator.webp)
 
-- **Its projects:** the agents it coordinates. Their folders are mounted read-only in its sandbox at `/projects/<name>`, and it may send each of them tasks.
+- **Its projects:** the agents it coordinates. It may send each of them tasks, and asks their agents about their code. It gets no copy of their folders, so it can coordinate any number of projects.
 - **Name, description, agent and model.** Planning across projects goes well with a strong model.
 - **Isolation:** always a sandbox. Orchestrators never run unisolated.
 
@@ -42,8 +42,10 @@ Each runs the same code as the app's buttons, and takes a reason. Activity and `
 
 Approving runs the request and types the result into the orchestrator. Denying tells it not to try another way.
 
+**Programs outside agentyard** get the same tools from `agentyard mcp`, over every agent rather than an orchestrator's own: see [[Command line#managing-agentyard-from-your-own-agents]].
+
 **Some things stay with you:** the orchestrator itself, your machines (ssh), the daemon, and logins (`auth`, API keys). And it can't make your home folder, a folder above it, or the hidden and Library folders in it into a project, because a project's folder is shared with its agent.
 
 ## A shell for it
 
-An orchestrator has no folder. ⌘T opens a shell in its sandbox, where its projects are under `/projects`. `agentyard shell lead --host` opens a shell on your computer, in your home folder.
+An orchestrator has no folder. ⌘T opens a shell in its sandbox, in its home folder (`/home/agent`). `agentyard shell lead --host` opens a shell on your computer, in your home folder.

@@ -32,7 +32,7 @@ agentyard attach frontend                        # or: the agent's window in thi
 | `peer <a> <b> [--one-way]`, `unpeer …` | Link or unlink two agents |
 | `spec <project> [--json]` | The resolved settings, where each came from, the template hash and the start plan |
 | `detect <project> [--apply]` | Re-run toolchain detection; show (or write) what changed |
-| `remove <project> [--stop] [--purge]` | Unregister it; `--purge` deletes its VM and state too |
+| `remove <project> [--purge]` | Stop its agent and unregister it; `--purge` deletes its VM and state too |
 
 ## Seeing what's going on
 
@@ -68,7 +68,25 @@ agentyard list --json | jq -r 'select(.state == "blocked") | .name'
 | `git review <project>`, `git accept <project>` | What the agent changed in `.git` that could run a command on your computer; accept it |
 | `pause [trace]`, `resume [trace]` | Hold all delivery, or one trace's (agents keep running) |
 | `kill [trace]` | Cancel every open task in the trace, or all |
+| `send <agent> <message> [--wait S] [--json]` | Give an agent a task from you, as Messages does; `--wait` waits up to S seconds for its reply |
+| `task <task-id> [--wait S] [--json]` | A task's status, and its reply once it's in |
 | `a2a status`, `a2a token` | The [[A2A endpoint]] |
+| `mcp` | An MCP server on stdio, for programs outside agentyard to manage it as you (below) |
+| `skills [install\|remove\|show] [--to claude,agents,gemini] [--project DIR]` | The agentyard skill for your own coding agents (below) |
+
+### Managing agentyard from your own agents
+
+`agentyard skills install` writes the agentyard skill where each coding agent you have looks for skills:
+
+| Folder | Read by |
+|---|---|
+| `~/.claude/skills` | Claude Code |
+| `~/.agents/skills` | Codex, GitHub Copilot, OpenCode, pi |
+| `~/.gemini/skills` | Gemini CLI |
+
+It only writes for the agents it finds; `--to` names them. `--project DIR` writes into that project's `.claude/skills` and `.agents/skills` instead. A new session picks it up.
+
+`agentyard mcp` gives an MCP client the same operations as tools. For Claude Code: `claude mcp add agentyard -- agentyard mcp`. In Claude Desktop or an editor, add a server with the command `agentyard` and the argument `mcp`. It acts as you, over every agent. Stop, restart and remove are marked destructive, so the client asks first. Approving an orchestrator's held request is left to you.
 
 ## Maintenance
 

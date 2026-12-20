@@ -94,4 +94,4 @@ Replacing it closes its shells and loses anything installed outside `/workspace`
 
 ## Removing a project
 
-**Remove** in the app, or `agentyard remove <project>`, takes it out of `mesh.yaml`. The agent must be stopped (`--stop` stops it first). It leaves the VM, the state folder and the template behind, which `agentyard clean` removes later; `--purge` deletes them at once. The project folder itself is never touched.
+**Remove** in the app, or `agentyard remove <project>`, takes it out of `mesh.yaml`. It stops the agent first if it runs. It leaves the VM, the state folder and the template behind, which `agentyard clean` removes later; `--purge` deletes them at once. The project folder itself is never touched.
