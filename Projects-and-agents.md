@@ -1,5 +1,9 @@
 An **agent** is a coding agent (Claude Code, or agy) bound to one project folder. It runs in that project's sandbox and in that project's Rex session.
 
+**One folder, one agent.** A folder that's already a project can't be added again, from the app, the command line or an orchestrator: agentyard says which project it is.
+
+**Names are unique on a machine.** An agent's sandbox is named after it (`<name>-agent`), so no two agents on one machine may share a name, even in different agentyard homes. Adding one whose name another home there uses is refused, naming that home. The same name on two different machines is fine: `api` and `api@devbox` are told apart.
+
 ## Two config files
 
 | File | Whose | What it says |

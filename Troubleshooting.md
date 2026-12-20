@@ -17,6 +17,8 @@
 
 **It keeps saying it's out of disk space.** A start that can't succeed isn't retried in a loop: the agent shows `error` with the reason, and tasks for it wait. It tries again by itself every 15 s once there's room, or at once on `agentyard up`, `open` or `restart`. See [Disk space](#disk-space).
 
+**"Belongs to another agentyard home".** Two homes on this machine have an agent of the same name, so their sandboxes share a name (`<name>-agent`), and only the first to start can run. `agentyard status` and the app warn about such names. Remove the agent in one home and add it again with another name.
+
 **Something else failed** (smolvm busy, Rex unreachable, a VM that didn't boot). It's retried after 30 s, 1 min, 2 min, then every 5 min. **Restart** tries at once.
 
 ## An agent is "blocked"
