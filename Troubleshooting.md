@@ -49,6 +49,10 @@ Turn on Rex.app › Settings › General › Remote Control, or press ⌘K S in 
 
 For an agent without isolation, add its program to Screen Recording and Accessibility: **Machines › This computer › Mac permissions** names the file and links to both lists. See [[Isolation]].
 
+## Git in a VM agent on Windows says an object is corrupt
+
+On a Windows PC, git in a microVM agent sometimes can't read back an object it has just written to your folder ("loose object … is corrupt", or "invalid object … Error building trees"). It's a smolvm 1.42 problem with Windows folders; nothing is lost on your disk. Run the commit again, or commit from Windows. Ephemeral workers don't hit it: their VM works on its own disk's copy of the clone, and only the result comes back.
+
 ## Another machine won't link
 
 - ssh must log in without a password prompt: try `ssh <host> true` in a terminal.
