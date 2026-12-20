@@ -6,7 +6,7 @@
 - works in **its own persistent terminal session** (a session in Rex, Superlogical's terminal multiplexer), which keeps running when you close the app;
 - can **hand work to the other agents**, on the same computer or on other machines over ssh, and you can follow every exchange.
 
-It's a desktop app for macOS, Linux and Windows (a preview), and a command line that does everything the app does.
+It's a desktop app for macOS, Linux and Windows, and a command line that does everything the app does.
 
 ## Start here
 

@@ -4,7 +4,7 @@ Each agent runs in a sandbox, chosen per agent. By default it gets the best this
 
 | | What it is | Strength | Where it runs |
 |---|---|---|---|
-| **MicroVM** (`vm`) | A smolvm Linux VM of its own: its own kernel, only its project and the folders you share, a network that reaches only its allowlist | The strongest | macOS on Apple silicon; Linux with a `/dev/kvm` you can open |
+| **MicroVM** (`vm`) | A smolvm Linux VM of its own: its own kernel, only its project and the folders you share, a network that reaches only its allowlist | The strongest | macOS on Apple silicon; Linux with a `/dev/kvm` you can open; Windows x86-64 with the Windows Hypervisor Platform and Developer Mode |
 | **gVisor** (`gvisor`) | A rootless gVisor sandbox: its own kernel in user space answers the agent's system calls | Strong | Linux, when there's no usable hypervisor (most cloud VMs) |
 | **Dev container** (`devcontainer`) | A Docker or Podman container, from a `devcontainer.json` agentyard writes itself | Shares the kernel | Anywhere with Docker or Podman; never the default |
 | **None** (`none`) | Your own Claude Code in the project folder, as you | No isolation | Anywhere |
@@ -25,6 +25,8 @@ In the app, the choice is a set of cards (Add a project › Isolation & login, a
 The default on a Mac with Apple silicon, and on Linux with `/dev/kvm`. Each agent's VM is about 0.6 GB on disk, growing with what the agent installs; agents with the same toolchain share a template. A shell you open (⌘T) is a login shell in the VM, as the `agent` user, in `/workspace`.
 
 **Linux, no access to `/dev/kvm`?** The app shows the admin step, for example `sudo usermod -aG kvm $USER`, with a **Copy** button. Run it, log out and back in, then press **Check again**.
+
+**Windows, no microVMs?** smolvm needs the Windows Hypervisor Platform, and Developer Mode for the Linux files it unpacks, links and all. The app shows one command for both. Run it in a Command Prompt opened with **Run as administrator**, restart Windows, then press **Check again**.
 
 ## gVisor
 

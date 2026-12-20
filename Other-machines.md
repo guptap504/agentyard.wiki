@@ -1,6 +1,6 @@
 agentyard runs agents on other machines too: a dev box, a cloud VM, a server. It reaches them over ssh and sets them up as your user there, never as root, much like VS Code Remote-SSH. Agents on different machines link and send each other tasks as if they were on one.
 
-Other machines can be Linux (x86-64 or arm64) or macOS. Windows machines aren't supported yet.
+Other machines can be Linux (x86-64 or arm64), macOS or Windows (x86-64, over its built-in OpenSSH server). On a Windows PC, agents run in smolvm microVMs once the Windows Hypervisor Platform and Developer Mode are on; until then the machine's card in **Machines** shows the one admin command, and its agents run without isolation.
 
 ## Adding a machine
 
