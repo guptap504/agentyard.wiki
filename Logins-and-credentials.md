@@ -50,6 +50,29 @@ One agent can ask for it too: `auth: { claude: { mode: forward } }`.
 
 A repo's `.agentyard.yaml` can never set `auth`.
 
+## SSH keys, for git over SSH
+
+A sandboxed agent can push and pull over SSH with your own keys, without the keys entering its sandbox. In its settings, under **Access → SSH**, switch on **Use my SSH keys**, tick the keys it may use and list the servers it may log in to (`github.com` by default). In mesh.yaml that's:
+
+```yaml
+projects:
+  site:
+    path: ~/code/site
+    ssh: { keys: [SHA256:…], hosts: [github.com] }
+```
+
+The keys come from the SSH agent of the machine the agent runs on: `ssh-agent` on Linux, the one macOS starts for you, or Windows' OpenSSH Authentication Agent. `ssh-add -l` lists them with their fingerprints. If a key isn't listed, add it (`ssh-add --apple-use-keychain ~/.ssh/id_ed25519` on a Mac, `ssh-add ~/.ssh/id_ed25519` elsewhere). On Windows the agent's service may need starting once, as an admin; the settings show the command.
+
+Inside the sandbox, agentyard serves an SSH agent of its own, in front of yours:
+
+- It lists only the keys you ticked.
+- It signs only a login to one of the servers you listed. ssh tells the agent which server it's connected to (OpenSSH 8.9 or later), and agentyard checks that against the server's host key. GitHub's host keys are built in; for other servers it uses your `known_hosts`, so connect once from that machine first (`ssh -T git@your.server`) if the settings say the host key isn't known.
+- It refuses everything else: other keys, other servers, signing anything that isn't a login, forwarding the agent on (`ssh -A`), and adding or removing keys.
+
+Each signature, and each refusal, shows in Activity. Taking a key away in the settings stops it at once, without a restart. The agent's sandbox may reach those servers on its network (they join its allowlist); `git` uses this by itself, and `ssh -F /state/ssh/config` uses it for plain ssh.
+
+With no isolation, an agent uses your SSH keys and settings directly, so there's nothing to set. A repo's `.agentyard.yaml` can't set `ssh`, and nor can an orchestrator.
+
 ## The first start on a new machine
 
 Claude Code may stop at its own first-run screens (the theme, a login prompt) the first time it runs on a machine. Answer them once in the agent's terminal; its state keeps the answers.
