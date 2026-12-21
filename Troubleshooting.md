@@ -47,7 +47,9 @@ Turn on Rex.app › Settings › General › Remote Control, or press ⌘K S in 
 
 ## Screenshots or computer use don't work for an agent on a Mac
 
-For an agent without isolation, add its program to Screen Recording and Accessibility: **Machines › This computer › Mac permissions** names the file and links to both lists. See [[Isolation]].
+For an agent without isolation, add the app that started agentyard's daemon (usually the agentyard app) to Screen Recording and Accessibility, not Claude Code or Rex. **Machines › This computer › Permissions** names the app, says whether each list is on, and links to both.
+
+If it's listed and switched on but still off, you've probably updated the app since: remove its entry with **−** in each list and add it again. See [[Isolation]].
 
 ## Git in a VM agent on Windows says an object is corrupt
 

@@ -63,9 +63,13 @@ Not available without a sandbox: agy, `rex: vm`, orchestrators and ephemeral wor
 
 ### On a Mac: screenshots and computer use
 
-An unisolated agent that takes screenshots or uses computer use needs **Screen Recording** and **Accessibility** (called Device Control and Data Access on newer macOS). macOS gives these to whichever app is responsible for a process. A terminal app like kitty vouches for everything run in it, but in a Rex session macOS judges each program by itself, and never asks for these two on its own.
+An unisolated agent that takes screenshots or uses computer use needs **Screen Recording** and **Accessibility** (called Device Control and Data Access on newer macOS). macOS gives these to the app responsible for a process, and a process inherits its starter's. So the app that started agentyard's daemon answers for the daemon, the Rex server it starts, every agent in it and everything they run. That's the agentyard app when it started the daemon, or your terminal app (kitty, say) after `agentyard up` there. Claude Code and Rex don't need adding.
 
-So add the agent's program to both lists yourself. **Machines › This computer › Mac permissions** names the file (for Claude Code, the one `~/.agentyard/runtime/bin/claude` links to), with **Show in Finder**, **Copy path**, and a link to each list in System Settings. In each list, click **+**, press ⌘⇧G, paste the path, and switch it on. A running agent gets it at its next restart. An update of Claude Code moves the file, so add the new one then.
+macOS never asks for these two on its own, so add that app to both lists yourself. **Machines › This computer › Permissions** names the app and shows whether each list is on, as macOS answers the daemon. It has **Show in Finder**, **Copy path**, a link to each list in System Settings, and **Check again**. In each list, click **+**, choose the app, and switch it on. A program that's already running may need a restart to get them.
+
+The agentyard app isn't signed with an Apple Developer ID yet, so macOS takes each update for a new app: its entry stays in the list, even switched on, but no longer counts. After an update, select agentyard in each list, remove it with **−**, and add it again. **Permissions** warns when this applies.
+
+A daemon started with no app above it (by launchd, or over ssh) has no app for macOS to judge it by, so its agents can't have these. Start it from the agentyard app, or with `agentyard up` in a terminal app.
 
 ## Checking a machine
 

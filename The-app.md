@@ -61,7 +61,7 @@ One row per agent, with the agents it's linked to as chips: **⇄** both ways, *
 
 ![Machines](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/machines.webp)
 
-This computer (its platform, its isolation, its agents) and the other machines you've added over ssh. Each other machine shows whether it's linked, with **Update** and **Remove**, and **Add a project** to add one there. On a Mac, **Mac permissions** names the program to add to Screen Recording and Accessibility, for agents without isolation that need them. See [[Other machines]] and [[Isolation]].
+This computer (its platform, its isolation, its agents) and the other machines you've added over ssh. Each other machine shows whether it's linked, with **Update** and **Remove**, and **Add a project** to add one there. On a Mac, **Permissions** shows whether agents without isolation have Screen Recording and Accessibility, and names the app to add to each list: the one that started the daemon. See [[Other machines]] and [[Isolation]].
 
 ## Going to an agent (⌘L)
 
