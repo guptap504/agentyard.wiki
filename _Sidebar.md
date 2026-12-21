@@ -11,6 +11,9 @@
 - [[Logins and credentials]]
 - [[Agents working together]]
 - [[Orchestrators]]
+- [[Canvas]]
+- [[What every agent has]]
+- [[What an agent can change]]
 - [[Other machines]]
 
 **Reference**
