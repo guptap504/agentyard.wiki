@@ -83,7 +83,7 @@ The actions for the agent on screen (a new shell, restart, stop, settings, remov
 
 - **Agent:** the coding agent and model, the description other agents see, extra instructions, and how it takes work: resident or started when needed, an idle timeout, how it takes new tasks, and whether each needs your approval.
 - **Isolation & login:** the sandbox, and how it logs in.
-- **Access:** the hosts it may reach, the other projects it may read, and ports.
+- **Access:** the hosts it may reach, the other projects it may read, ports, and **Folders**: folders of its machine it can use, each at a path you choose inside the sandbox, read-only unless you switch it to writable. It warns when a folder holds credentials (such as `~/.ssh`) or is writable. A change applies at its next start.
 - **Tools & MCP:** whether Claude asks before using a tool, the allowed tools, and MCP servers.
 - **Advanced:** CPUs and memory, the toolchains and tool layers, and the template's setup commands.
 

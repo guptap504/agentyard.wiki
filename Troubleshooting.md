@@ -13,6 +13,8 @@
 
 **"Not logged in", or the login expired.** agentyard uses the login `claude` uses on that machine, and doesn't refresh it itself. Run `claude` once in a terminal on that machine. For another machine with no login of its own, see [[Logins and credentials]].
 
+**Claude exits at once on a restart.** A restart continues the agent's last conversation (`claude --continue`). If Claude can't continue it and exits, agentyard starts the agent again with a new conversation, once, and says so in Activity. The old conversation stays in Claude's history (`claude --resume`). When a launch dies before it's ready, the error shows the last lines of its window.
+
 **"Needs a sandbox".** Orchestrators, agy, `rex: vm` and ephemeral workers need a sandbox. If the agent has `isolation: none`, remove that, or pick `vm`, `gvisor` or `devcontainer`. If the machine has no sandbox, the Agents page shows the admin step that would give it one.
 
 **It keeps saying it's out of disk space.** A start that can't succeed isn't retried in a loop: the agent shows `error` with the reason, and tasks for it wait. It tries again by itself every 15 s once there's room, or at once on `agentyard up`, `open` or `restart`. See [Disk space](#disk-space).

@@ -9,7 +9,7 @@ agentyard reads two files. The app edits them for you, keeping your comments and
 
 From weakest to strongest: `defaults:` in mesh.yaml, then the repo's `.agentyard.yaml`, then the project's own entry in mesh.yaml. A stronger value replaces a weaker one, except for `egress`, `ports`, `mcp` and `init`, which **add up** across the three. A mesh entry can drop hosts a repo asked for with `egress_remove: [...]`.
 
-Some keys are **mesh.yaml only**, so a cloned repo can't grant itself anything: `peers`, `reads`, `auth`, `isolation`, `lifecycle`, `ephemeral`, `inbound`, `idle_timeout`, `approval_required`, `rex` and `tabs`.
+Some keys are **mesh.yaml only**, so a cloned repo can't grant itself anything: `peers`, `reads`, `mounts`, `auth`, `isolation`, `lifecycle`, `ephemeral`, `inbound`, `idle_timeout`, `approval_required`, `rex` and `tabs`.
 
 ## mesh.yaml
 
@@ -52,6 +52,7 @@ Any key from the repo spec below (written flat, without its section), plus:
 | `host` | a host name | The project lives on that machine (added there) |
 | `description` | text | What other agents see about it |
 | `reads` | project names | Their folders, read-only, at `/peers/<name>` |
+| `mounts` | `[{ path, at, writable }]` | Folders of this machine shared into its sandbox: `path` here (`~` works), `at` inside, such as `/data` or `/home/agent/notes`. Read-only unless `writable: true`. Not `/workspace`, `/state`, `/peers` or a system folder. A change recreates its sandbox at the next start. With no isolation they don't apply: it reaches your folders at their own paths |
 | `lifecycle` | `on-demand` (default), `resident`, `ephemeral` | When it runs (see [[Projects and agents]]) |
 | `ephemeral` | `{ max_parallel, base, keep_failed }` | Settings for `lifecycle: ephemeral`: workers at once, what each branch starts from (`head` or a ref), keep failed workers |
 | `isolation` | `vm`, `gvisor`, `devcontainer`, `none` | Unset: the best the machine has (see [[Isolation]]) |
