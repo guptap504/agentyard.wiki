@@ -139,6 +139,6 @@ windows:                           # Rex windows besides the agent's own
 | `resources.cpus`, `resources.memory` | The VM's size, in CPUs and MB. Not enforced under gVisor |
 | `access.egress` | Hosts the agent may reach. Everything else is refused |
 | `access.ports` | `host:guest` port forwards, for a dev server |
-| `windows` | `name: [cmd…]`, `{}` for a shell, `{ host: true }` (or `{ host: true, cmd: [...] }`) for one on your computer |
+| `windows` | `name: [cmd…]`, `{}` for a shell, `{ host: true }` (or `{ host: true, cmd: [...] }`) for one on your computer (mesh.yaml only: a repo spec can't run things on your computer) |
 
 An API key is always a reference (`keychain:NAME`, `env:VAR`, `file:~/path`), never the key itself.
