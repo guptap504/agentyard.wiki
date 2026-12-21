@@ -67,6 +67,18 @@ An orchestrator has no folder of its own, so its `--host` shell opens in your ho
 
 `rex: vm` (in `mesh.yaml` only) goes further: the project's whole Rex session lives on a Rex server inside its VM, so every tab is a Linux shell from the start.
 
+## What an agent can do to itself
+
+Every agent's harness gets tools for its own agent, beside the `a2a_*` ones:
+
+- `agentyard_restart`: restart itself, for example to pick up a changed setting or MCP server. The harness starts again with `--continue`, so its conversation carries on.
+- `agentyard_stop`: stop itself. Its current task goes back to whoever sent it.
+- `agentyard_open_tab`: open a tab in its session, running a command or a shell. It runs in the same sandbox and folder as the agent, so a dev server, a watcher or a long build keeps going beside it. You see the tab in the app.
+- `agentyard_read_tab`: list its tabs and read one's output as text. `scroll` reads further back.
+- `agentyard_close_tab`: close a tab it opened. Its own tab and the tabs you opened are yours to close.
+
+A stop or restart happens a few seconds after the tool returns, so the harness gets the result first. A restart that would replace its VM still waits for your approval. Each call takes a reason, shown in Activity under the agent's name. An agent can't use these on its peers: that's for you and for [[Orchestrators]].
+
 ## Toolchains and templates
 
 Each sandbox starts from a **template**: a Debian base with git, curl, ripgrep, make, a C toolchain (`build-essential`) and vim, plus what the project needs. Adding a project detects that from its files:

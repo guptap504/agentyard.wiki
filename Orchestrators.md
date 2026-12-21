@@ -30,6 +30,7 @@ A link **from** the orchestrator to another agent (in Peers, or `agentyard peer 
 Orchestrators get tools the other agents don't:
 
 - **Its own projects:** `agentyard_start`, `agentyard_stop`, `agentyard_restart`, even for an agent you stopped.
+- **Their tabs, and its own:** `agentyard_read_tab`, `agentyard_open_tab` and `agentyard_close_tab`, as every agent has for itself (see [[Projects and agents#what-an-agent-can-do-to-itself]]). It closes only the tabs agents opened.
 - **agentyard itself:** `agentyard_add_project`, `agentyard_remove_project`, `agentyard_get_settings`, `agentyard_set_settings`, `agentyard_link`, `agentyard_unlink`, `agentyard_pause`, `agentyard_resume` and `agentyard_status`.
 
 Each runs the same code as the app's buttons, and takes a reason. Activity and `agentyard log` show what it did under its own name.

@@ -86,7 +86,7 @@ agentyard list --json | jq -r 'select(.state == "blocked") | .name'
 
 It only writes for the agents it finds; `--to` names them. `--project DIR` writes into that project's `.claude/skills` and `.agents/skills` instead. A new session picks it up.
 
-`agentyard mcp` gives an MCP client the same operations as tools. For Claude Code: `claude mcp add agentyard -- agentyard mcp`. In Claude Desktop or an editor, add a server with the command `agentyard` and the argument `mcp`. It acts as you, over every agent. Stop, restart and remove are marked destructive, so the client asks first. Approving an orchestrator's held request is left to you.
+`agentyard mcp` gives an MCP client the same operations as tools. For Claude Code: `claude mcp add agentyard -- agentyard mcp`. In Claude Desktop or an editor, add a server with the command `agentyard` and the argument `mcp`. It acts as you, over every agent, and can also open, read and close the tabs of an agent's session (`agentyard_read_tab` reads the latest output, or further back with `scroll`). Stop, restart, remove and closing a tab are marked destructive, so the client asks first. Approving an orchestrator's held request is left to you.
 
 ## Maintenance
 
