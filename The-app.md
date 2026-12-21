@@ -25,7 +25,7 @@ Every agent, as a card per machine, with its description and state. **Start the 
 **The terminal** is the same in every tab: 256 colours and true colour, a UTF-8 locale and your time zone. Icons from Nerd Fonts (nvim's file icons, prompts) draw if a Nerd Font is installed on the computer, such as Symbols Nerd Font Mono. It's built on Ghostty's terminal core, so it also has:
 
 - **The kitty keyboard protocol.** Programs that ask for it (Claude Code, neovim, Helix) get keys such as Shift+Enter, Ctrl+I and Esc as themselves.
-- **Images.** It draws images sent with the kitty graphics protocol (`kitten icat`, yazi, image previews), but not sixel. An image doesn't come back when a tab is drawn again from Rex: after the app restarts, or in a tab you hadn't looked at in a while.
+- **Images.** It draws images sent with the kitty graphics protocol (`kitten icat`, yazi, image previews), including its Unicode placeholders, which mdfried's headers and ratatui-image use. It doesn't draw sixel. An image doesn't come back when a tab is drawn again from Rex: after the app restarts, or in a tab you hadn't looked at in a while.
 - **Whole emoji, flags and Indic scripts**, and curly, coloured and double underlines.
 - **Links.** **⌘-click** (Ctrl-click on Linux and Windows) opens a link in your browser: one a program marks as a link (OSC 8), or a plain web address.
 - **Copy from programs.** A program's copy (OSC 52, as tmux, neovim and programs over ssh use) reaches your clipboard, but only from the tab on screen. No program can read your clipboard.
