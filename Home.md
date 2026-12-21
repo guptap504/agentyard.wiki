@@ -30,6 +30,11 @@ It's a desktop app for macOS, Linux and Windows, and a command line that does ev
 - [[A2A endpoint]]: let outside tools and agents send tasks over HTTP.
 - [[Troubleshooting]]: common problems, disk space, and where the logs are.
 
+## The project
+
+- [[Status]]: what works, what's tested on which machines, and what isn't built yet.
+- [[Development]]: building from source, the tests, the end-to-end runs, and releases.
+
 ## A quick look
 
 You ask one agent a question that spans two projects. It asks the other two agents, each checks its own code, and the answer comes back in **Messages**:

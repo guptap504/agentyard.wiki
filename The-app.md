@@ -22,7 +22,16 @@ Every agent, as a card per machine, with its description and state. **Start the 
 - **⋯** at the top right: **Restart**, **Stop**, **Settings**, **Remove**.
 - When you change an agent's settings while it runs, a note above the terminal says what changed and whether a restart applies it.
 
-**The terminal** is the same in every tab: 256 colours and true colour, a UTF-8 locale and your time zone. Icons from Nerd Fonts (nvim's file icons, prompts) draw if a Nerd Font is installed on the computer, such as Symbols Nerd Font Mono.
+**The terminal** is the same in every tab: 256 colours and true colour, a UTF-8 locale and your time zone. Icons from Nerd Fonts (nvim's file icons, prompts) draw if a Nerd Font is installed on the computer, such as Symbols Nerd Font Mono. It's built on Ghostty's terminal core, so it also has:
+
+- **The kitty keyboard protocol.** Programs that ask for it (Claude Code, neovim, Helix) get keys such as Shift+Enter, Ctrl+I and Esc as themselves.
+- **Images.** It draws images sent with the kitty graphics protocol (`kitten icat`, yazi, image previews), but not sixel. An image doesn't come back when a tab is drawn again from Rex: after the app restarts, or in a tab you hadn't looked at in a while.
+- **Whole emoji, flags and Indic scripts**, and curly, coloured and double underlines.
+- **Links.** **⌘-click** (Ctrl-click on Linux and Windows) opens a link in your browser: one a program marks as a link (OSC 8), or a plain web address.
+- **Copy from programs.** A program's copy (OSC 52, as tmux, neovim and programs over ssh use) reaches your clipboard, but only from the tab on screen. No program can read your clipboard.
+- **Find.** **⌘F** finds text in the tab and its history: Enter and Shift+Enter go to the next and previous match, Esc closes it.
+
+Select text with the mouse and copy it with **⌘C**; **⌘A** selects the whole tab, history included. On Linux and Windows, **Ctrl+Shift+C** and **Ctrl+Shift+V** copy and paste. In a program that uses the mouse (Claude Code, `vim` with `mouse=a`), hold **Shift** to select.
 
 ## Messages (⌘⇧M)
 
@@ -99,6 +108,8 @@ The app takes these before the program in the terminal does.
 | ⌘⇧], ⌘⇧[ | Next, previous window |
 | ⌘T | A new shell where the agent runs |
 | ⌘W | Close the shell (the agent's own window stays) |
+| ⌘F | Find in the window, its history too |
+| ⌘-click | Open a link in your browser |
 | Enter | On a stopped agent's page: start it |
 | ⌘N | Add a project |
 | Shift+Enter | A new line in Claude Code's prompt |

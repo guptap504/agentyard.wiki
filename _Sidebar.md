@@ -19,4 +19,8 @@
 - [[A2A endpoint]]
 - [[Troubleshooting]]
 
+**Project**
+- [[Status]]
+- [[Development]]
+
 [Download](https://github.com/guptap504/agentyard/releases/latest) · [Site](https://prashgu.pt/agentyard/)
