@@ -67,6 +67,23 @@ An orchestrator has no folder of its own, so its `--host` shell opens in your ho
 
 `rex: vm` (in `mesh.yaml` only) goes further: the project's whole Rex session lives on a Rex server inside its VM, so every tab is a Linux shell from the start.
 
+## The shell's environment
+
+Before each start, agentyard gives the agent the environment a terminal in its folder would have. It runs the login shell there once, with no terminal attached, so it reads the shell's startup files (`~/.zshrc`, `~/.bashrc`, `config.fish` and the rest). Then it runs the shell's prompt hooks, which is how direnv, mise and similar tools load a folder's settings. Claude starts with the result, so `PATH`, version managers, and the variables from an allowed `.envrc` are the same as in your terminal.
+
+- **With no isolation** it's your own shell on your computer (zsh, bash, fish or sh; on Windows every program already gets your environment).
+- **In a sandbox** it's the sandbox's shell (bash) in `/workspace`, as the agent user, the same shell its tabs open. To load an `.envrc` there, install direnv in the sandbox and add its hook to the sandbox's `~/.bashrc`; put both in the agent's `init` so a rebuilt VM has them too:
+
+  ```yaml
+  init:
+    - apt-get install -y direnv
+    - echo 'eval "$(direnv hook bash)"' >> /home/agent/.bashrc
+  ```
+
+  Running the repo's `.envrc` in the sandbox needs no `direnv allow`, since the sandbox is there to run the repo's code.
+
+agentyard's own settings always win: its variables, its proxy, and the Claude login it chose. A key exported in a startup file doesn't replace it. It's read again at every start, so changes apply at the next restart. Activity shows what was read and how long it took, or why the agent started without it: a startup file that takes more than 5 seconds, exits, or uses a shell agentyard can't read (such as nu or xonsh).
+
 ## What an agent can do to itself
 
 Every agent's harness gets tools for its own agent, beside the `a2a_*` ones:

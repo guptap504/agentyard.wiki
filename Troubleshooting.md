@@ -39,6 +39,16 @@ A permission prompt, a question or a dialog is on its screen. agentyard never ty
 
 That's on purpose: every tab in a project's session runs where the agent does, so what you see matches what it sees. For a shell on your computer, use `agentyard shell <project> --host`, or set `tabs: host` on the project in `mesh.yaml`.
 
+## A variable from my shell or `.envrc` isn't in the agent
+
+Each start reads the shell's environment in the agent's folder (see [[Projects and agents|Projects-and-agents#the-shells-environment]]), and Activity says how that went. Check:
+
+- **The change is newer than the start.** Restart the agent: it's read at each start.
+- **Activity says it started without it.** A startup file took more than 5 seconds, exited, or asked a question. Fix that, then restart.
+- **It's an `.envrc` on your computer.** Run `direnv allow` in the folder: agentyard follows direnv's allow list.
+- **The agent is sandboxed.** Your computer's startup files don't apply there: set things up in the sandbox's own shell (its `init`).
+- **It's a Claude login variable** (`ANTHROPIC_API_KEY` and the like). agentyard keeps the login it chose: set `auth` in mesh.yaml instead.
+
 ## Icons show as boxes in the terminal
 
 Nerd Font icons (nvim's file icons, prompts, powerline) need a Nerd Font installed on your computer, such as Symbols Nerd Font Mono. The app serves it to the terminal itself.
