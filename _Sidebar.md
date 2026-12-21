@@ -8,10 +8,12 @@
 **How it works**
 - [[Projects and agents]]
 - [[Isolation]]
+- [[Harnesses]]: [[Codex]] · [[Copilot CLI]] · [[OpenCode]] · [[pi]]
 - [[Logins and credentials]]
 - [[Agents working together]]
 - [[Orchestrators]]
 - [[Canvas]]
+- [[Ports]]
 - [[What every agent has]]
 - [[What an agent can change]]
 - [[Other machines]]

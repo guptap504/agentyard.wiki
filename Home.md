@@ -1,6 +1,6 @@
 ![The agentyard app: three agents on this computer](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/home.webp)
 
-**agentyard** gives each of your projects its own coding agent (Claude Code first). Each agent:
+**agentyard** gives each of your projects its own coding agent: Claude Code, agy, Codex, Copilot CLI, OpenCode or pi ([[Harnesses]]). Each agent:
 
 - runs in **its own sandbox**: a microVM, a gVisor sandbox, a dev container, or none, whichever the machine can run;
 - works in **its own persistent terminal session** (a session in Rex, Superlogical's terminal multiplexer), which keeps running when you close the app;

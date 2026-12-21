@@ -25,6 +25,7 @@ defaults:                       # for every agent, unless overridden
   inbound: auto
   egress: [github.com]
   guardrails: { max_hops: 6, max_tasks_per_trace: 12, max_turns_per_task: 25 }
+  forward_ports: auto           # auto | ask: see Ports
 
 projects:
   backend:  { path: ~/code/backend, lifecycle: resident, description: "Go API; owns openapi.yaml." }
@@ -88,7 +89,7 @@ Each entry takes `coordinates:` (the projects it plans across) and any agent key
 
 ```yaml
 agent:
-  harness: claude                  # claude | agy
+  harness: claude                  # claude | agy | codex | copilot | opencode | pi
   model: opus
   description: "Go/Postgres API service; owns the OpenAPI schema."
   permissions: skip                # skip | default | { allow: [Bash(go test:*), Read] }
@@ -123,10 +124,10 @@ windows:                           # Rex windows besides the agent's own
 
 | Key | Means |
 |---|---|
-| `agent.harness` | The coding agent: `claude` (default) or `agy` (in a microVM) |
+| `agent.harness` | The coding agent: `claude` (default), `agy`, `codex`, `copilot`, `opencode` or `pi`, in any isolation (see [[Harnesses]]) |
 | `agent.model` | Its model |
 | `agent.description` | What other agents see about it |
-| `agent.permissions` | `skip` (default in a sandbox: the sandbox, the allowlist and checkpoints are the boundary), `default` (Claude asks), or `{ allow: [rules] }` |
+| `agent.permissions` | `skip` (default in a sandbox: the sandbox, the allowlist and checkpoints are the boundary), `default` (it asks before shell commands and edits, as far as the harness can: see [[Harnesses]]), or `{ allow: [rules] }` |
 | `agent.session` | `resume` (default) continues the conversation at each start; `fresh` starts a new one |
 | `agent.land` | `current` (default): commit on the current branch; `branch`: on a new `agentyard/<task>` branch |
 | `agent.instructions` | Extra system-prompt text for its work with other agents. `CLAUDE.md` is still read as usual |
@@ -141,4 +142,4 @@ windows:                           # Rex windows besides the agent's own
 | `access.ports` | `host:guest` port forwards, for a dev server |
 | `windows` | `name: [cmd…]`, `{}` for a shell, `{ host: true }` (or `{ host: true, cmd: [...] }`) for one on your computer (mesh.yaml only: a repo spec can't run things on your computer) |
 
-An API key is always a reference (`keychain:NAME`, `env:VAR`, `file:~/path`), never the key itself.
+An API key is always a reference (`keychain:NAME`, `env:VAR`, `file:~/path`), never the key itself. A harness's login is set under `auth.<harness>`: `mode` (`reuse`, `api_key` or `login`), `api_key`, and for Copilot CLI `endpoint` (a business or enterprise githubcopilot.com API).

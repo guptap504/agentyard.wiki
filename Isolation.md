@@ -40,6 +40,29 @@ The default on Linux without a usable hypervisor. Setup installs gVisor into `~/
 
 **Ubuntu 24.04 and later** block the user namespaces gVisor needs. Setup writes an AppArmor profile for it and shows the one admin command that installs it. Until then, agents run without isolation.
 
+### Every harness in gVisor
+
+Every harness runs in a rootless gVisor sandbox (`isolation: gvisor`). Each was tested live on x86_64 Linux (Ubuntu 24.04, with agentyard's AppArmor profile), against a mock model inside the sandbox and with fake keys only.
+
+| Check | Claude | agy | Codex | opencode | pi |
+|---|---|---|---|---|---|
+| start → idle and ready | pass | pass | pass | pass (after the relay fix) | pass (after the relay fix) |
+| typed prompt → working → idle | pass | pass | pass | pass | pass |
+| a peer's task, answered with `a2a_reply` | pass | pass | pass | pass | pass |
+| an MCP call reaching agentyard (`a2a_list_peers`) | pass | pass | pass | pass | pass |
+| a long `wait=true` `a2a_send_task` | 82 s | 200 s+ (a background task; the result starts a new turn) | 367 s (past Codex's 300 s) | 171 s (past 2 min) | 83 s (past pi's 60 s) |
+| the brief in the model's requests | pass | pass | pass (with the first prompt) | pass | pass (and the instructions) |
+| only the placeholder in the auth header | pass | pass | pass | pass | pass |
+| egress: a host not allowed is refused; the provider's API host goes through | pass | pass | pass | pass | pass |
+
+With no proxy, a sandbox can't resolve any host: it has only loopback.
+
+The first template build (Debian, about 3 minutes on a 2-CPU machine) is shared by every harness. Each harness is a layer on top of it, so later starts take a few seconds.
+
+#### Fixed along the way
+
+Running `agentyard status`, `clean` or `build` while gVisor or dev container agents ran used to cut those agents off from the daemon. The command started a second relay into each sandbox, and when that relay ended it removed the agent socket. Hooks and MCP then failed: an opencode or pi agent never came up, and a task typed into Claude was never confirmed. Now only the daemon starts relays.
+
 ## Dev containers
 
 You don't need a `devcontainer.json`: agentyard writes one from the agent's settings into `~/.agentyard/containers/<agent>/`, where the agent can't change it, and runs it with the devcontainer CLI (setup installs a pinned copy, and Node if yours is older than 22.12).

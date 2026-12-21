@@ -39,6 +39,7 @@ agentyard attach frontend                        # or: the agent's window in thi
 | Command | Does |
 |---|---|
 | `list` | One line per agent (below) |
+| `ports [agents…] [--json]` | The ports agents listen on, and the forwards to this computer: a table on a terminal, TSV in a pipe, JSON Lines with `--json` (see [[Ports]]) |
 | `status [--json]` | The daemon, the login's expiry, each agent's state and inbox, tasks, traces, and disk |
 | `events [--json] [agents…]` | Live progress from the daemon: starts, builds, recovery |
 | `log [-f] [--trace T] [--json]` | The audit log: sentences on a terminal, columns in a pipe |

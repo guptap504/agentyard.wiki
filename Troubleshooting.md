@@ -27,6 +27,20 @@
 
 A permission prompt, a question or a dialog is on its screen. agentyard never types into a dialog, so tasks for it wait. **⌘J** goes to it; answer it there.
 
+## gVisor doesn't start
+
+On Ubuntu 24.04 and later, AppArmor restricts unprivileged user namespaces. Rootless gVisor needs them, so an admin installs a profile that allows them for agentyard's `runsc` only. Setup prints the exact command and never runs it.
+
+If gVisor still doesn't start, setup now prints gVisor's own error. Before, it printed only `exit status 128`. Example:
+
+    gVisor sandboxes: a rootless gVisor sandbox didn't start here: Error executing inside namespace: re-executing self: fork/exec /proc/self/exe: permission denied; an admin can fix it: sudo install -m 644 … && sudo apparmor_parser -r /etc/apparmor.d/agentyard-runsc
+
+**Two profiles for one runsc.** AppArmor applies neither of two profiles that attach to the same program. One way this happens is a profile left behind by an older agentyard (or smolmesh) next to the current one. Setup reads `/etc/apparmor.d`, which every user can read, and looks for such a profile. If it finds one, its command removes that profile first:
+
+    sudo apparmor_parser -R /etc/apparmor.d/smolmesh-runsc && sudo rm /etc/apparmor.d/smolmesh-runsc && sudo install -m 644 … && sudo apparmor_parser -r /etc/apparmor.d/agentyard-runsc
+
+Then run `agentyard daemon restart`.
+
 ## A task doesn't arrive
 
 - Is the receiving agent **linked** to the sender? Check **Peers**.

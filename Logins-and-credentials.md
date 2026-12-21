@@ -25,6 +25,17 @@ projects:
 
 The key gets the same treatment: a placeholder in the agent, swapped in on the way out.
 
+## Codex: a reused ChatGPT login reaches only Codex's paths
+- When a Codex agent reuses the host's ChatGPT login, the swap proxy puts the real token only on `chatgpt.com/backend-api/codex/...` and `chatgpt.com/backend-api/wham/...`. Any other path on chatgpt.com gets 403 from the proxy, and the token never reaches it. This holds for unisolated agents, gVisor and dev containers.
+- In a microVM (smolvm), smolvm swaps the secret itself and can't limit it to paths. `agentyard spec` and the start's credentials step show a WARN line saying so. For an agent you don't trust that far, use `api_key` or `login` auth, or another isolation.
+- `agentyard spec` shows a `paths` line for each credential that is limited this way.
+
+## Copilot CLI: api.github.com is left alone
+- An unisolated Copilot agent no longer has agentyard intercept api.github.com. `gh`, Go tools and anything else that ignores SSL_CERT_FILE work as before. Copilot is started with `COPILOT_GH_HOST=copilot.agentyard.invalid`, so it asks `api.copilot.agentyard.invalid`, which only agentyard answers (`/copilot_internal/...`, with the GitHub token added on the host). Every other path there is refused. The GitHub token never reaches the agent or api.github.com from it.
+- Dev containers and gVisor: api.github.com is no longer on a Copilot agent's egress allowlist unless the agent uses login mode. Add it in the spec's egress if the agent needs `gh`.
+- A Copilot agent started before the upgrade needs a restart to pick this up.
+- New config: `auth.copilot.endpoint` (for example `https://api.business.githubcopilot.com`) picks the Copilot API endpoint for `api_key` (and reuse in a microVM). It used to always be individual. Only the githubcopilot.com endpoints are accepted.
+
 ## Agents on other machines
 
 Nothing is copied between machines. An agent on another machine reuses **that** machine's login.
