@@ -12,11 +12,17 @@ Models are given as pi gives them, `provider/model`. With no model set, pi uses 
 | `auth: { pi: … }` | What the agent gets |
 | --- | --- |
 | (nothing) | Your own pi login if you have a fresh one on this machine, else a pi login of the agent's own. An agent stays with what it started with. |
-| `mode: reuse` | Your own pi login: the Anthropic one you made with `/login` in pi on this machine (Claude Pro or Max). |
-| `api_key: env:VAR` (or `keychain:…`, `file:…`) | An API key for the provider of the agent's model: Anthropic (`anthropic/…`, the default), OpenAI (`openai/…`) or Google (`google/…`). |
+| `mode: reuse` | Your own pi login: whatever pi itself would use on this machine (below). |
+| `api_key: env:VAR` (or `keychain:…`, `file:…`) | An API key for the provider of the agent's model: Anthropic (`anthropic/…`, the default), OpenAI (`openai/…`), Google (`google/…`), or another of the 20 providers agentyard knows (OpenRouter, xAI, Groq, Mistral, DeepSeek and more). |
 | `mode: login` | A login of the agent's own: run `/login` once in its pane. It stays in the agent's state dir. |
 
-What is reused is only pi's own Anthropic login, from `~/.pi/agent/auth.json`. agentyard never uses another harness's login for pi. It reads only the access token, never the refresh token, and the agent never holds it: the sandbox gets a placeholder, and agentyard puts the real token in on the way out to `api.anthropic.com`. Before the token expires, agentyard runs `pi auth print-bearer-token` on this machine, so your own pi renews it in place, under pi's own lock. If that fails, agentyard reads the login as it is, and you can run pi once yourself.
+**What is reused** is the login pi itself would use, from pi's own files: `auth.json` in `~/.pi/agent` (or `$PI_CODING_AGENT_DIR`), then the provider's variables in your login shell. The provider is `defaultProvider` in pi's `settings.json` when it has a login, else the first with one in pi's own order. A key in `auth.json` may be the key itself, `$VAR` or `!command`, read as pi reads it.
+
+- **Reused:** pi's Anthropic sign-in (`/login`, Claude Pro or Max), its OpenAI and OpenRouter sign-ins, and a key for any of the 20 providers agentyard knows (each has one fixed API host the key is swapped in for).
+- **Not reused:** Amazon Bedrock and Google Vertex (they sign their requests), Azure and Cloudflare (your own resource's host), the GitHub Copilot, ChatGPT (Codex) and Google AI Ultra sign-ins (they need a token exchange), and a provider agentyard doesn't know. The start says which, and to use an `api_key` or `mode: login`.
+- If the agent's model is from another provider than the reused login, `agentyard spec` and the app warn before it starts.
+
+agentyard never uses another harness's login for pi. It reads only the access token or key, never the refresh token, and the agent never holds it: the sandbox gets a placeholder, and agentyard puts the real one in on the way out to that provider's API host. Before the Anthropic sign-in expires, agentyard runs `pi auth print-bearer-token` on this machine, so your own pi renews it in place, under pi's own lock. If that fails, agentyard reads the login as it is, and you can run pi once yourself. Keys are re-read at every check.
 
 An API key is handled the same way: the agent gets a placeholder, and the key goes in only on the way to the provider.
 
@@ -38,7 +44,7 @@ Tasks are typed into pi's input box. The state comes from pi's own status (OSC 7
 
 ## Network
 
-pi starts with `PI_OFFLINE=1`: no version check, no model catalog download and no downloads of `fd` or `rg` (the template has both). In a sandbox, egress is only the provider of the agent's auth (`api.anthropic.com` for a reused login), or with `mode: login` the login hosts of Anthropic and OpenAI. `pi.dev` and GitHub are never allowed.
+pi starts with `PI_OFFLINE=1`: no version check, no model catalog download and no downloads of `fd` or `rg` (the template has both). In a sandbox, egress is only the provider of the agent's auth (`api.anthropic.com` for an Anthropic login, the provider's own API host for another), or with `mode: login` the login hosts of Anthropic and OpenAI. `pi.dev` and GitHub are never allowed.
 
 ## Per isolation
 

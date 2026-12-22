@@ -2,9 +2,9 @@ What works, what's tested where, and what isn't built yet. The [releases](https:
 
 ## Works now
 
-- **Agents:** Claude Code on every sandbox, and agy (Antigravity's CLI) in a microVM. A project agent per folder, orchestrators, and ephemeral workers that take one task each in a fresh copy of the project.
+- **Agents:** Claude Code, agy, Codex, Copilot CLI, OpenCode and pi (see [[Harnesses]]). A project agent per folder, orchestrators, and ephemeral workers that take one task each in a fresh copy of the project.
 - **Sandboxes:** smolvm microVMs (macOS, Linux with KVM, Windows with the Hypervisor Platform), rootless gVisor (Linux), dev containers (Docker or Podman), or none. See [[Isolation]].
-- **Logins:** each machine's own Claude login, reused and kept fresh, with a placeholder in the sandbox and the real token swapped in on its way to Anthropic; or a login forwarded from the machine you work on. See [[Logins and credentials]].
+- **Logins:** any login each harness has on the machine (a sign-in or an API key, for any provider it supports), reused and kept fresh, with a placeholder in the sandbox and the real token swapped in on its way to the provider; or a Claude login forwarded from the machine you work on. See [[Logins and credentials]].
 - **Agents working together:** links, tasks and replies, the delivery rules (when a task is typed in, held or queued), approvals, checkpoints and rollback, traces, guardrails and emergency stops, all persisted, so a daemon restart loses no task. See [[Agents working together]].
 - **Other machines** over ssh, set up as your user, with their agents in the same app. See [[Other machines]].
 - **The desktop app** for macOS, Linux and Windows, with signed self-updates. See [[The app]].
@@ -26,11 +26,12 @@ Build, start, the isolation and key-swap checks, ports, a daemon restart, stop a
 | Linux x86-64 cloud VM (no KVM until the `kvm` group) | ✓ after the admin step, then the default | admin step shown | ✓ rootless Docker | ✓ before the admin step |
 | Windows 11 (x86-64) | ✓ | not on Windows | not on Windows | ✓ |
 
+Built for Windows but not yet checked on a Windows machine: the canvas there, the installer's and uninstaller's stop, and reading logins from the Credential Manager.
+
 The end-to-end scenario (one agent asks another for an API change, which makes it and replies) passes through the real binary, including a delegation of over two minutes, a killed agent, a closed window and a daemon restart mid-task. See [[Development]].
 
 ## Not built yet
 
-- Harnesses beyond Claude Code and agy (Codex, OpenCode and others). The credential swap already works for any harness.
 - The daemon as a Windows logon task (`agentyard service` is macOS and Linux). On Windows the app starts the daemon.
 - Windows on arm64.
 - Dev containers and gVisor on Windows.

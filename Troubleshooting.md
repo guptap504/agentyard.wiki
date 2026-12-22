@@ -2,7 +2,7 @@
 
 - **Activity** in the app (⌘⇧E): every step of every start, and what went wrong.
 - **An agent's error** says why, and usually what to run next.
-- `agentyard status`: the daemon, the login's expiry, each agent and its inbox, disk space.
+- `agentyard status`: the daemon, agentyard's Rex server, the logins reused, each agent and its inbox, disk space.
 - `agentyard events`: live progress, step by step.
 - `agentyard log -f`: the audit trail (also in `~/.agentyard/audit.db`).
 - `~/.agentyard/agentyardd.log`: the daemon's log, as JSON Lines. `AGENTYARD_LOG_LEVEL=debug` adds template build output.
@@ -11,7 +11,16 @@
 
 **It stopped at Claude Code's first-run screens.** The first time Claude Code runs on a machine it may ask for a theme, or to log in. Open the agent and answer them once.
 
-**"Not logged in", or the login expired.** agentyard uses the login `claude` uses on that machine, and doesn't refresh it itself. Run `claude` once in a terminal on that machine. For another machine with no login of its own, see [[Logins and credentials]].
+**"Not logged in", or the login expired.** agentyard uses the login the agent's harness uses on that machine, and doesn't refresh it itself. Run the harness (`claude`, `codex`, `pi`…) once in a terminal on that machine. For another machine with no login of its own, see [[Logins and credentials]].
+
+**The reused login isn't found, or isn't the one you expected.** The start's credentials step, in Activity and the CLI, says what happened. `agentyard status` has a `login:` line for each login it reuses.
+
+- `reusing the host Claude login: its API key (ANTHROPIC_API_KEY in your login shell)`: it found a login, and says which kind and where. A harness takes its logins in its own order, so a key your login shell exports comes before Claude Code's sign-in, as it does for `claude` itself. Remove the variable from your shell, or set `auth` in mesh.yaml.
+- `no <home>/.codex/auth.json (sign in with codex on this machine once)`, or the like: the harness has no login on this machine that agentyard can find. Log in with the harness once, and start the agent again. A login made after the agent's first start is picked up at its next start.
+- `default: no fresh host Codex login, so sign in once in the agent's pane…` (agy, Codex, Copilot CLI, pi): the host had none when the agent started, so the agent signs in itself. Once it has, it keeps its own login. To reuse the host's login after all, log in on the host and set `auth: { codex: { mode: reuse } }`.
+- `the host Claude Code uses Amazon Bedrock …` or `… can't be reused`: the harness has a login agentyard can't swap in (a cloud provider, a gateway, a token of the wrong kind). The message says what to use instead: an `api_key`, `mode: login`, or for Claude Code `isolation: none`.
+- `no Claude login to reuse here … Claude asks you to log in once in its window`: an unisolated agent with nothing to reuse logs in in its own window.
+- A key that a startup file in your **project folder** exports (an `.envrc`, say) isn't a login: logins are read from your login shell in your home folder, and on Windows from your user variables.
 
 **Claude exits at once on a restart.** A restart continues the agent's last conversation (`claude --continue`). If Claude can't continue it and exits, agentyard starts the agent again with a new conversation, once, and says so in Activity. The old conversation stays in Claude's history (`claude --resume`). When a launch dies before it's ready, the error shows the last lines of its window.
 
@@ -49,7 +58,7 @@ Then run `agentyard daemon restart`.
 - Does it need **approval** (`approval_required`)? **Approve** it in Messages.
 - Is delivery **paused**? `agentyard resume`.
 
-## A tab I opened in Rex.app became a sandbox shell
+## A tab I opened with a Rex client became a sandbox shell
 
 That's on purpose: every tab in a project's session runs where the agent does, so what you see matches what it sees. For a shell on your computer, use `agentyard shell <project> --host`, or set `tabs: host` on the project in `mesh.yaml`.
 
@@ -61,21 +70,45 @@ Each start reads the shell's environment in the agent's folder (see [[Projects a
 - **Activity says it started without it.** A startup file took more than 5 seconds, exited, or asked a question. Fix that, then restart.
 - **It's an `.envrc` on your computer.** Run `direnv allow` in the folder: agentyard follows direnv's allow list.
 - **The agent is sandboxed.** Your computer's startup files don't apply there: set things up in the sandbox's own shell (its `init`).
-- **It's a Claude login variable** (`ANTHROPIC_API_KEY` and the like). agentyard keeps the login it chose: set `auth` in mesh.yaml instead.
+- **It's a login variable** (`ANTHROPIC_API_KEY`, `GH_TOKEN` and the like). It never reaches the agent as itself. agentyard keeps the login it chose, read from your login shell in your home folder: set `auth` in mesh.yaml to pick another.
 
 ## Icons show as boxes in the terminal
 
 Nerd Font icons (nvim's file icons, prompts, powerline) need a Nerd Font installed on your computer, such as Symbols Nerd Font Mono. The app serves it to the terminal itself.
 
-## `agentyard open` doesn't switch Rex.app
+## `agentyard open` doesn't show the session
 
-Turn on Rex.app › Settings › General › Remote Control, or press ⌘K S in Rex.app and pick the session.
+`open` sets the session up and starts the agent, but no longer switches another app to it. Open the agent in the app, or run `agentyard attach <project>` in a terminal.
+
+## agentyard's Rex server isn't answering
+
+The daemon starts its own Rex server again by itself, and each agent's harness is relaunched to continue its conversation. Each agent's Activity says once that its Rex server isn't answering, and `agentyard status` says why on its `rex:` line. While it's down, agentyard checks for it at once, then quickly for a few seconds, then every 30 seconds, so a server that stays down costs one check every 30 seconds.
+
+If it keeps failing, `agentyard down` and then `agentyard up` start it afresh. Its sessions are saved, and the agents' tabs come back.
 
 ## Screenshots or computer use don't work for an agent on a Mac
 
-For an agent without isolation, add the app that started agentyard's daemon (usually the agentyard app) to Screen Recording and Accessibility, not Claude Code or Rex. **Machines › This computer › Permissions** names the app, says whether each list is on, and links to both.
+For an agent without isolation, add the app that started agentyard's Rex server to Screen Recording and Accessibility, not Claude Code or Rex. That's the app that started the daemon when the server first started: the agentyard app, or the terminal you ran `agentyard` from. **Machines › This computer › Permissions** names the app, says whether each list is on, and links to both. It asks from inside agentyard's Rex server, so it shows what agents really get. Rex's own privacy report names the `rex` program, which isn't who macOS asks.
+
+The server keeps that app across daemon restarts. To change it, run `agentyard down`, then start agentyard from the app you want.
 
 If it's listed and switched on but still off, you've probably updated the app since: remove its entry with **−** in each list and add it again. See [[Isolation]].
+
+## The canvas is blank on Windows
+
+In agentyard 0.5.6 and earlier, an agent's canvas tab stayed blank on Windows. Update the app: newer versions serve the canvas's frame on Windows too. If it's still blank, update the Microsoft Edge WebView2 Runtime (it usually updates itself): the fix needs version 1.0.2365.46 or later.
+
+## Windows keep popping up on Windows
+
+agentyard starts the programs it runs without a window: rex, smolvm, PowerShell, git and wsl run hidden. What needs you, such as `agentyard attach` or a harness's sign-in, runs in the terminal you started it from. Older versions opened a console window for many of these, and while their Rex server was down they tried again every 2 seconds, each time with a new window.
+
+If windows keep appearing after you uninstalled or upgraded an older agentyard, its programs are still running. Stop them from PowerShell:
+
+```powershell
+Get-Process agentyard*, smolvm*, rex* -ErrorAction SilentlyContinue | Stop-Process -Force
+```
+
+This ends **every** Rex session on that computer, your own too, and every smolvm VM, not only agentyard's. The current uninstaller stops agentyard by itself first, and only its own programs (see [[Install|Install#uninstalling]]).
 
 ## Git in a VM agent on Windows says an object is corrupt
 

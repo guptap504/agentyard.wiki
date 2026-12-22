@@ -9,7 +9,10 @@ projects:
 
 Codex signs in one of three ways (`auth: { codex: { mode: … } }`):
 
-- **reuse** (the default when this machine has a fresh Codex login): the ChatGPT login you made with `codex` on this machine, in `~/.codex/auth.json`. agentyard reads only its access token (never the refresh token) and gives the agent a placeholder in its place; the real token is swapped in on its way to `chatgpt.com`, and only on the paths Codex uses (by the daemon's swap proxy; in a microVM smolvm swaps it on every chatgpt.com path, and `agentyard spec` warns: see [[Logins and credentials]]). The agent can't refresh it, and it never reaches `auth.openai.com`: your own Codex refreshes the login when you use it, and agentyard picks the new token up. When the token is close to expiring and nothing has refreshed it, agentyard tells you to run `codex` once (or set an API key for always-on agents). A host login made with an API key isn't reused: name the key instead.
+- **reuse** (the default when this machine has a fresh Codex login): whatever login you made with `codex` on this machine, a ChatGPT sign-in or an API-key login. agentyard looks where Codex does: `auth.json` in `$CODEX_HOME` (`~/.codex`), or the OS keyring (the macOS Keychain, the Linux Secret Service) when `cli_auth_credentials_store` in its `config.toml` says `keyring` or `auto`. It reads only the access token or the key (never the refresh token) and gives the agent a placeholder in its place.
+  - A **ChatGPT sign-in**'s token is swapped in on its way to `chatgpt.com`, and only on the paths Codex uses (by the daemon's swap proxy; in a microVM smolvm swaps it on every chatgpt.com path, and `agentyard spec` warns: see [[Logins and credentials]]). The agent can't refresh it, and it never reaches `auth.openai.com`: your own Codex refreshes the login when you use it, and agentyard picks the new token up. When the token is close to expiring and nothing has refreshed it, agentyard tells you to run `codex` once (or set an API key for always-on agents).
+  - An **API-key login**'s key is swapped in on requests to `api.openai.com`. A key doesn't expire; it's re-read at every check.
+  - **Not reused:** a personal access token or agent identity (`CODEX_ACCESS_TOKEN`), Amazon Bedrock, a `model_provider` other than OpenAI or an `openai_base_url` elsewhere, and on Windows the encrypted store (set `cli_auth_credentials_store = "file"`, or use an `api_key`). The start says which and what to use instead.
 - **api_key**: `auth: { codex: { api_key: keychain:openai-key } }` (or `env:`, `file:`). It overrides reuse. The agent holds a placeholder; the key is swapped in on requests to `api.openai.com`.
 - **login**: Codex shows its own sign-in screen in the agent's window (choose the device code in a sandbox). That login is the agent's own, kept in its state dir, and only then can it reach `auth.openai.com`. It's also the default when there's no fresh host login.
 
@@ -30,7 +33,7 @@ Permissions: under `default` Codex runs with approval `on-request` in its own `w
 
 ## Per isolation
 
-- **microVM**: Codex is a tool layer (the pinned package, sha256-checked). Egress: `chatgpt.com` (reuse), `api.openai.com` (API key), plus `auth.openai.com` only in login mode. smolvm's credential swap doesn't forward WebSockets, so Codex uses HTTPS there (it switches at once).
+- **microVM**: Codex is a tool layer (the pinned package, sha256-checked). Egress: `chatgpt.com` (a reused sign-in), `api.openai.com` (an API key, reused or named), plus `auth.openai.com` only in login mode. smolvm's credential swap doesn't forward WebSockets, so Codex uses HTTPS there (it switches at once).
 - **dev container** and **gVisor**: the same files and egress; the daemon's swap proxy holds the credential, and Codex's WebSocket transport goes through it.
 - **none**: setup installs the pinned package under `~/.local/share/agentyard/codex-0.179.0` (as you, never root), or uses a `codex` already on your PATH only if it's exactly 0.179.0 (a newer one is left alone). The agent's own `CODEX_HOME` keeps your `~/.codex` sessions, settings and login apart.
 

@@ -14,9 +14,9 @@ A Linux machine or Windows PC you only reach over ssh doesn't need the app at al
 
 ## What happens the first time
 
-Opening the app starts agentyard's **daemon**, the background program that runs the agents. The daemon starts the **Rex server** if none is running. The first daemon start also runs **setup**, as your user:
+Opening the app starts agentyard's **daemon**, the background program that runs the agents. The daemon starts agentyard's own **Rex server**, which holds every agent's terminal session (see [below](#agentyards-rex-server)). The first daemon start also runs **setup**, as your user:
 
-- **smolvm and Rex.** If the pinned versions are already installed (Homebrew's smolvm, Rex.app), it uses them. Otherwise it downloads them into `~/.agentyard/runtime` and checks their pinned checksums (and, on macOS, their signatures).
+- **smolvm and Rex.** If the pinned versions are already installed (Homebrew's smolvm, the `rex` program of an installed Rex), it uses them. Otherwise it downloads them and checks their pinned checksums (and, on macOS, their signatures): into `~/.agentyard/runtime`, and on macOS Rex into `~/Applications`. Each download shows a progress bar in the app, and a line with its size and speed in a terminal.
 - **The sandbox check.** It looks for what this computer can run: microVMs need Hypervisor.framework (a Mac with Apple silicon), a `/dev/kvm` you can open (Linux), or the Windows Hypervisor Platform with Developer Mode on (Windows). On Linux without one it installs gVisor (about 77 MB) into `~/.agentyard/runtime/gvisor`. [[Isolation]] explains the options.
 - **Claude Code.** In a sandbox, Claude Code comes as a shared, read-only layer. With no sandbox, it uses the `claude` you have, or installs one with Anthropic's installer into `~/.local/bin`.
 
@@ -26,13 +26,29 @@ The first time an agent starts on a computer, Claude Code may show its own first
 
 From a terminal, `agentyard setup --check` shows what's there and changes nothing; `agentyard setup` runs setup now.
 
+## agentyard's Rex server
+
+agentyard runs a Rex server of its own, one per agentyard home, and only its own sessions are on it. It never touches a Rex server of yours or its sessions, and you don't need the Rex app.
+
+- **Where it lives:** everything is in the `rex` folder of agentyard's home (`~/.agentyard/rex`): its saved sessions (`state`), its settings (`init.lua`), and on macOS and Linux its socket, which only your account can use. On Windows it listens on a named pipe, `agentyard-rex-` followed by a code made from the home's path, so two homes never share a server.
+- **The daemon keeps it running.** If it stops answering, the daemon starts it again, and the agents carry on: each harness is relaunched to continue its conversation, and the VMs keep running. A server that runs but hangs gets a grace period, then is replaced.
+- **To see an agent's session,** use the app, or `agentyard attach <project>` in a terminal.
+- **Restarting the daemon** (`agentyard daemon restart`), stopping it with SIGTERM, or `agentyard service uninstall` leaves the server and the agents running. The next daemon takes them back. `agentyard down`, the app's **Stop agentyard…** and the Windows uninstaller stop it, after the agents and the daemon; its sessions are saved, and each agent's tabs come back at its next start.
+- `-S <server>` or `AGENTYARD_REX_SERVER` still names another server, for tests and special setups.
+
+`agentyard status` has a `rex:` line: the server's pid, Rex version, its number of sessions and restarts, or why it isn't answering.
+
+### Upgrading from an older agentyard
+
+Older versions ran agents on your default Rex server. After the upgrade, those agents keep running there, and agentyard follows them: status, tabs and messages work as before, and nothing is killed or started twice. `agentyard status`, and the daemon's log once at start, list the agents still on your default server. Each one moves to agentyard's own server the next time it starts (a stop and start, or a restart).
+
 ## Logging in
 
-agentyard uses the Claude login you already have on that computer. Nothing to copy, and no API key needed. If you aren't logged in, run `claude` once in a terminal and log in. [[Logins and credentials]] has the details, including how an agent uses the login without ever holding it.
+Each agent reuses whatever login its harness already has on that computer: a sign-in or an API key, for any provider the harness supports. Nothing to copy or set up. If you aren't logged in, run the harness once in a terminal (`claude`, `codex`, `copilot`, `opencode`, `pi` or `agy`) and log in. [[Logins and credentials]] has the details: what each harness reuses, where it's found, and how an agent uses it without holding it.
 
 ## Updates
 
-An app installed from a release checks for a new version when it starts and every 6 hours. It downloads the update in the background, then shows **Restart to update** at the bottom of the sidebar. The daemon's menu at the bottom of the sidebar also has **Check for updates**.
+An app installed from a release checks for a new version when it starts and every 6 hours. It downloads the update in the background, with a progress bar at the bottom of the sidebar, then shows **Restart to update** there. The daemon's menu at the bottom of the sidebar also has **Check for updates**.
 
 - It installs an update only if the release's manifest is signed by the release key and the download's SHA-256 matches it.
 - Restarting swaps in the new app, relaunches it and restarts the daemon. **Agents keep running.**
@@ -76,9 +92,11 @@ A build made this way doesn't update itself.
 
 ## Uninstalling
 
-1. In a terminal, `agentyard down` stops every agent and the daemon.
+1. In a terminal, `agentyard down` (or **Stop agentyard…** in the app) stops every agent, the daemon and agentyard's Rex server.
 2. For each project, `agentyard remove <project> --purge` deletes its VM and its state (logins, conversation history).
 3. `agentyard clean --yes --seeds` removes the templates and caches nothing uses any more.
-4. Delete the app, and `~/.agentyard`. If you ran `agentyard service install`, run `agentyard service uninstall` first. On Windows, uninstall agentyard from Settings › Apps, then delete `%USERPROFILE%\.agentyard`.
+4. Delete the app, and `~/.agentyard`. If you ran `agentyard service install`, run `agentyard service uninstall` first.
+
+On Windows, uninstall agentyard from Settings › Apps. The uninstaller stops agentyard first, as `agentyard down` does: it lists the agents that run and asks, then stops them, the daemon and agentyard's Rex server, and ends what's left of agentyard's own programs from that install. It never stops a Rex server agentyard didn't start. Its option **Also remove agentyard's data** (unticked by default) also deletes the agentyard home, `%USERPROFILE%\.agentyard`: agents' state, the logins it stored, and settings. It removes only a folder that really is an agentyard home. Installing a new version over an old one stops agentyard the same way.
 
 Your project folders are never touched.

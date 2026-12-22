@@ -1,15 +1,69 @@
-Agents use the Claude login you already have. You don't create keys or tokens for them, and **an agent never holds your credential**, sandboxed or not.
+Agents use the logins you already have. You don't create keys or tokens for them: if you can run a harness on the machine, its agent can too, with nothing to set up. **A sandboxed agent never holds your credential.**
 
-## The default: reuse this machine's login
+## The default: reuse any login the harness has
 
-With `auth: {}` (the default), an agent reuses the login of the machine it runs on: the one `claude` on that machine uses. agentyard keeps a host-only copy of the current access token fresh, and:
+With `auth: {}` (the default), an agent reuses whatever login its harness has on the machine it runs on: a sign-in or an API key, for any provider that harness supports, found where the harness itself keeps it. agentyard keeps a host-only copy of the current access token or key fresh, and:
 
-- **In a sandbox,** the agent gets a placeholder in place of the token. When its request leaves the sandbox for Anthropic's API, the proxy swaps the real token in. The sandbox never sees it.
-- **Without isolation,** the daemon runs a swap proxy on loopback. Claude gets the placeholder and `HTTPS_PROXY`; the proxy puts the real token in on the way to Anthropic, re-reading it on every request, so a token can rotate under a running agent. The proxy only serves the agent's own processes, its certificate can only vouch for the API hosts, and it scrubs the secret from any response that echoes it.
+- **In a sandbox,** the agent gets a placeholder in place of the token. When its request leaves the sandbox for the provider's API, the proxy swaps the real token in. The sandbox never sees it.
+- **Without isolation,** the daemon runs a swap proxy on loopback. The agent gets the placeholder and `HTTPS_PROXY`; the proxy puts the real token in on the way to the provider, re-reading it on every request, so a token can rotate under a running agent. The proxy only serves the agent's own processes, its certificate can only vouch for the API hosts, and it scrubs the secret from any response that echoes it. The exception is Claude Code: an unisolated Claude agent is your own Claude Code, so when it has a sign-in of its own (the Keychain on macOS, `~/.claude/.credentials.json` elsewhere) it uses that itself. A key your shell exports, or a login forwarded from another machine, still goes in through the proxy.
 
-agentyard never refreshes the login itself and never touches the refresh token. When nothing has refreshed the login for a while, it asks you to run `claude` on that machine.
+An `api_key` you name in mesh.yaml always wins over a reused login (see [below](#an-api-key-instead)).
 
-Any harness can use the swap: a credential is an env var, the hosts it may go to, and a secret.
+**Each harness reuses only its own login.** A Codex agent reuses your Codex's login, never Claude Code's, OpenCode's or pi's, even for the same provider. Gemini CLI's logins are never read for agy.
+
+### What each harness reuses
+
+Each harness's logins are tried in that harness's own order: the one it would use first is the one reused.
+
+| Harness | Reused, in its order | Not reused |
+|---|---|---|
+| Claude Code | `ANTHROPIC_AUTH_TOKEN` (a bearer token), `ANTHROPIC_API_KEY`, the key its `apiKeyHelper` prints, `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`), the Console login's API key, then the claude.ai sign-in | Amazon Bedrock, Google Vertex AI and Microsoft Foundry (`CLAUDE_CODE_USE_*`), a gateway (`ANTHROPIC_BASE_URL` other than `api.anthropic.com`), an Anthropic profile |
+| agy | its Google sign-in, or `GEMINI_API_KEY` when its settings pick the Gemini API (`"modelProvider": "gemini"`) | Vertex AI with application default credentials (`AGY_ADC_AUTH`), an LLM gateway (`AGY_LLM_GATEWAY_URL`) |
+| [[Codex]] | its ChatGPT sign-in, or its API-key login | a personal access token or agent identity (`CODEX_ACCESS_TOKEN`), Amazon Bedrock, a `model_provider` other than OpenAI, an `openai_base_url` elsewhere, the encrypted store on Windows |
+| [[Copilot CLI]] | `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, `GITHUB_TOKEN`, what `GITHUB_ASKPASS` prints, its own stored sign-in, then the GitHub CLI's (`gh auth token`); `gho_`, `ghu_` and fine-grained `github_pat_` tokens | classic `ghp_` tokens (Copilot refuses them too), GitHub Enterprise hosts, your own model provider (`COPILOT_PROVIDER_BASE_URL`) |
+| [[OpenCode]] | the login for the agent's model's provider: an API key (15 providers) or a sign-in (ChatGPT, GitHub Copilot, OpenCode Zen, xAI, a Google AI plan) | Claude Pro/Max, OpenCode 1.x's Copilot sign-in, Bedrock, Azure, Vertex, GitLab, GitHub Enterprise, providers agentyard doesn't know |
+| [[pi]] | the provider pi itself would use (`defaultProvider`, else pi's own order): its Anthropic sign-in, its OpenAI and OpenRouter sign-ins, or a key for any of 20 providers | Bedrock, Vertex, Azure, Cloudflare, and sign-ins that need a token exchange (Copilot, ChatGPT's Codex, Google AI Ultra) |
+
+When a login can't be reused, the start says what the harness has and why, and what to use instead: an `api_key` in mesh.yaml, or `mode: login` to sign in inside the agent. For Claude Code on a cloud provider or a gateway, `isolation: none` also works: Claude then uses it itself.
+
+### Where agentyard finds them
+
+agentyard reads each harness's logins on the host side only, where that harness keeps them:
+
+| | macOS | Linux | Windows |
+|---|---|---|---|
+| Claude Code | the Keychain (`Claude Code-credentials`, `Claude Code`), `~/.claude/.credentials.json`, `~/.claude.json` | `~/.claude/.credentials.json`, `~/.claude.json` | the same files; the Credential Manager when `CLAUDE_CODE_FORCE_WINDOWS_CREDMAN` is set |
+| agy | the Keychain (service `gemini`), or its token file, `~/.gemini/antigravity-cli/antigravity-oauth-token` | the Secret Service, or that file | the Credential Manager, or that file |
+| Codex | `$CODEX_HOME/auth.json` (`~/.codex`), or the Keychain when `cli_auth_credentials_store` says so | `auth.json`, or the Secret Service | `auth.json` only |
+| Copilot CLI | the Keychain (`copilot-cli`), `~/.copilot/config.json`, `gh` | the Secret Service, `config.json`, `gh` | the Credential Manager, `config.json`, `gh` |
+| OpenCode | `opencode.db` (2.x) or `auth.json` (1.x) in `~/.local/share/opencode` | the same | the same, under `%USERPROFILE%` |
+| pi | `~/.pi/agent/auth.json` (`$PI_CODING_AGENT_DIR`): a key itself, `$VAR`, or `!command` | the same | the same |
+
+A harness's own variables that move its files (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `COPILOT_HOME`, `XDG_DATA_HOME`, `PI_CODING_AGENT_DIR`) are followed. Keys in the environment are read from your **login shell** on macOS and Linux (at most once a minute), and on Windows from the daemon's environment, which has your user variables. Claude Code's also come from the `env` blocks of its settings and managed settings. The Keychain is read with `security`, the Secret Service with `secret-tool`, and the Credential Manager with Windows' own API.
+
+### Renewal
+
+agentyard never refreshes a login itself and never reads a refresh token into anything it keeps, so your own login is never rotated under you.
+
+- **Sign-ins** are re-read from the host before they expire. Your harness renews its own when you use it. When nothing has renewed one for a while, the start and `agentyard status` ask you to run the harness on that machine once. pi's Anthropic sign-in is renewed with pi's own command (`pi auth print-bearer-token`), under pi's lock.
+- **Keys** don't expire. They're re-read at every check, so a key you rotate on the host is picked up, and a changed kind or source (a new key in your shell, say) is taken at the next check.
+
+### What it says
+
+Each start's credentials step, in Activity and the CLI, and `agentyard status`'s `login:` lines name the harness, the kind of login and where it came from, never any of its value. For example: `reusing the host Claude login: its API key (ANTHROPIC_API_KEY in your login shell)`, or `reusing the host OpenCode's GitHub Copilot sign-in`.
+
+A key your login shell exports never reaches an unisolated agent as it is: its launch leaves those variables out, and the key goes in through the swap proxy.
+
+## OpenCode: any login it has, per provider
+
+OpenCode keeps one login per model provider. An OpenCode agent reuses the one for its model's provider: an API key, or a sign-in (ChatGPT, GitHub Copilot, OpenCode Zen, xAI, a Google AI plan). Each provider's login is kept apart, so agents on one machine can use different providers.
+
+- The agent's OpenCode gets a placeholder login with no refresh token and no expiry, so it never tries to refresh. Your OpenCode renews its own sign-ins when you use it; agentyard re-reads them before they expire and never refreshes one itself.
+- The token goes only to that provider's API hosts (and paths, where its token endpoint shares the host). A sandbox's egress never includes a token endpoint.
+- The agent's start and `agentyard status` say which login is reused (`reusing the host OpenCode's GitHub Copilot sign-in`). When there's none to reuse, the start says what your OpenCode has and why it can't be used.
+- If OpenCode is writing to its database for long, the start says the database is busy, not that there's no login.
+
+See [[OpenCode]] for the providers, where each version keeps its logins, and what isn't reused.
 
 ## An API key instead
 
@@ -23,7 +77,7 @@ projects:
       claude: { api_key: keychain:anthropic }   # or env:ANTHROPIC_API_KEY, or file:~/.config/anthropic-key
 ```
 
-The key gets the same treatment: a placeholder in the agent, swapped in on the way out.
+Each harness has its own entry under `auth` (`codex:`, `opencode:`, `pi:` and so on), and a key named there is only ever that harness's. The key gets the same treatment: a placeholder in the agent, swapped in on the way out.
 
 ## Codex: a reused ChatGPT login reaches only Codex's paths
 - When a Codex agent reuses the host's ChatGPT login, the swap proxy puts the real token only on `chatgpt.com/backend-api/codex/...` and `chatgpt.com/backend-api/wham/...`. Any other path on chatgpt.com gets 403 from the proxy, and the token never reaches it. This holds for unisolated agents, gVisor and dev containers.
@@ -51,12 +105,12 @@ One agent can ask for it too: `auth: { claude: { mode: forward } }`.
 
 ## The modes
 
-| `auth: { claude: { … } }` | Means |
+| `auth: { <harness>: { … } }` | Means |
 |---|---|
-| (unset) | Reuse this machine's login |
-| `mode: reuse` | The same, said explicitly |
-| `api_key: <ref>` | An API key from `keychain:…`, `env:…` or `file:…` |
-| `mode: forward` | Short-lived tokens of the login on the machine that links to this one |
+| (unset) | Reuse this machine's login of that harness. For agy, Codex, Copilot CLI and pi, when the host has no fresh login at an agent's first start, the agent signs in itself instead (as `mode: login`), and keeps that choice |
+| `mode: reuse` | Reuse, said explicitly, with no fallback: a sandboxed agent with no login to reuse doesn't start, and says why |
+| `api_key: <ref>` | An API key from `keychain:…`, `env:…` or `file:…`. It wins over any reused login |
+| `mode: forward` | Claude Code only: short-lived tokens of the login on the machine that links to this one |
 | `mode: login` | You log in once in the agent's terminal. That's a separate login of its own, kept in the agent's state, which never touches this machine's (not in dev containers) |
 
 A repo's `.agentyard.yaml` can never set `auth`.

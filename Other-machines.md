@@ -28,7 +28,7 @@ Once a machine is linked, **Add a project** has a **Machine** row (also **+** on
 - Its toolchains come from the files there, and the isolation and login choices are that machine's.
 - The project goes in that machine's `mesh.yaml`, and `name: { host: devbox }` goes in this one's, so it shows here as `name@devbox`.
 
-Start, stop, restart, settings, remove and the terminal all work from here. The terminal is Rex's server on that machine, reached through an ssh tunnel.
+Start, stop, restart, settings, remove and the terminal all work from here. The terminal is agentyard's own Rex server on that machine, reached through an ssh tunnel.
 
 From the command line:
 

@@ -33,7 +33,19 @@ A stop fails the agent's in-flight tasks back to their senders, as "stopped by u
 
 ## Sessions are persistent
 
-Every agent's windows are terminals in a Rex session, held by the Rex server, not by the app. Quit the app, restart the daemon or close Rex.app, and the agent, its shells and whatever runs in them carry on. Reopen the app (or `agentyard attach`, or Rex.app) and they're where you left them.
+Every agent's windows are terminals in a Rex session, held by agentyard's own Rex server (one per agentyard home, see [[Install|Install#agentyards-rex-server]]), not by the app. Quit the app or restart the daemon, and the agent, its shells and whatever runs in them carry on. Reopen the app (or `agentyard attach`) and they're where you left them. If the Rex server itself stops, the daemon starts it again, and each agent's harness is relaunched to continue its conversation.
+
+### Tabs come back
+
+When an agent stops and starts again, its tabs come back as they were: the same order and names, the same tab in focus, each in the folder it was in. That holds after a VM or sandbox stop, a stop and start of an agent without isolation, `agentyard down`, and a daemon or Rex server restart.
+
+- A shell comes back as a fresh shell in its folder. In a sandbox, that's the folder inside the sandbox.
+- A tab that ran a command comes back as a shell in its folder, and its first line says what ran there. agentyard never runs the command again on its own, because it might have side effects. A `windows:` entry in the project's spec opens as the spec says.
+- What was on screen isn't kept: a reopened tab is a new one.
+- A tab on your computer (`shell --host`, a `host: true` window) of a sandboxed agent comes back on your computer. Such tabs aren't in the sandbox, so they usually stay open through a stop.
+- A tab you closed while the agent ran stays closed, and so does every tab if you closed the whole session. Removing an agent forgets its tabs.
+
+Activity says "reopened 3 tabs as they were when it stopped", with their names.
 
 Claude Code's conversation lives in the agent's state folder (`~/.agentyard/state/<project>`), so a restart continues it (`--continue`). `session: fresh` in the spec starts a new conversation each time instead. `agentyard reset <project> --yes` wipes the state: logins and history.
 
@@ -55,13 +67,13 @@ Claude Code's conversation lives in the agent's state folder (`~/.agentyard/stat
 
 ## Every tab runs in the sandbox
 
-Claude runs on Linux in the project's sandbox, so the other tabs of its session do too: `agentyard shell <project>`, ⌘T in the app, the spec's `windows:`, and a plain tab you open in the session from Rex.app (agentyard swaps it for a sandbox shell before you type). That way a shell you open sees exactly what the agent sees.
+Claude runs on Linux in the project's sandbox, so the other tabs of its session do too: `agentyard shell <project>`, ⌘T in the app, the spec's `windows:`, and a plain tab someone opens in the session with a Rex client (agentyard swaps it for a sandbox shell before you type). That way a shell you open sees exactly what the agent sees.
 
 When you want a shell on your own computer instead:
 
 - `agentyard shell <project> --host`: a shell in the project folder on your computer;
 - a window with `host: true` in `windows:` (for example `logs: { host: true, cmd: [tail, -f, log] }`);
-- `tabs: host` on the project in `mesh.yaml`, which stops agentyard swapping Rex.app's tabs.
+- `tabs: host` on the project in `mesh.yaml`, which stops agentyard swapping such plain tabs.
 
 An orchestrator has no folder of its own, so its `--host` shell opens in your home folder.
 

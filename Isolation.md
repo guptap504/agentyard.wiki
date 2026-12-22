@@ -80,19 +80,23 @@ When the machine has no sandbox, or you pick `isolation: none`, the agent is you
 - every start, the add dialog and the Agents page say that it isn't isolated, and why;
 - where an admin step would give it a sandbox, the Agents page shows that step.
 
-Even unisolated, the agent never holds your credential: agentyard's swap proxy puts the token in on its way to Anthropic.
+Even unisolated, an agent's harness runs with its own config folder and a placeholder, and agentyard's swap proxy puts the real token in on its way to the provider. Claude Code is the exception: unisolated, it's your own Claude Code, and uses its own sign-in when it has one (see [[Logins and credentials]]).
 
 Not available without a sandbox: agy, `rex: vm`, orchestrators and ephemeral workers.
 
 ### On a Mac: screenshots and computer use
 
-An unisolated agent that takes screenshots or uses computer use needs **Screen Recording** and **Accessibility** (called Device Control and Data Access on newer macOS). macOS gives these to the app responsible for a process, and a process inherits its starter's. So the app that started agentyard's daemon answers for the daemon, the Rex server it starts, every agent in it and everything they run. That's the agentyard app when it started the daemon, or your terminal app (kitty, say) after `agentyard up` there. Claude Code and Rex don't need adding.
+An unisolated agent that takes screenshots or uses computer use needs **Screen Recording** and **Accessibility** (called Device Control and Data Access on newer macOS). macOS gives these to the app responsible for a process, and a process inherits its starter's. Agents run in agentyard's Rex server, so the app that started that server answers for every agent in it and everything they run. That's the app that started the daemon when the server first started: the agentyard app, or your terminal app (kitty, say) after an `agentyard` command there. Claude Code and Rex don't need adding.
 
-macOS never asks for these two on its own, so add that app to both lists yourself. **Machines › This computer › Permissions** names the app and shows whether each list is on, as macOS answers the daemon. It has **Show in Finder**, **Copy path**, a link to each list in System Settings, and **Check again**. In each list, click **+**, choose the app, and switch it on. A program that's already running may need a restart to get them.
+The server keeps that app across daemon restarts. To change it, run `agentyard down`, then start agentyard from the app you want.
+
+macOS never asks for these two on its own, so add that app to both lists yourself. **Machines › This computer › Permissions** names the app and shows whether each list is on. It asks from inside agentyard's Rex server, so it shows what agents really get. It has **Show in Finder**, **Copy path**, a link to each list in System Settings, and **Check again**. In each list, click **+**, choose the app, and switch it on. A program that's already running may need a restart to get them.
 
 The agentyard app isn't signed with an Apple Developer ID yet, so macOS takes each update for a new app: its entry stays in the list, even switched on, but no longer counts. After an update, select agentyard in each list, remove it with **−**, and add it again. **Permissions** warns when this applies.
 
-A daemon started with no app above it (by launchd, or over ssh) has no app for macOS to judge it by, so its agents can't have these. Start it from the agentyard app, or with `agentyard up` in a terminal app.
+A Rex server started by a daemon with no app above it (by launchd, or over ssh) has no app for macOS to judge it by, so its agents can't have these. Run `agentyard down`, then start agentyard from the agentyard app, or with `agentyard up` in a terminal app.
+
+Rex's own privacy report names the `rex` program. That isn't who macOS asks: go by **Permissions**.
 
 ## Checking a machine
 

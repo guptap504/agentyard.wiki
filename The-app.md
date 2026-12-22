@@ -2,7 +2,7 @@ A tour of the desktop app. On Linux and Windows, read **Ctrl+Shift** wherever th
 
 ## The layout
 
-- **The sidebar** lists every agent, grouped by machine, with its state (idle, working, blocked, stopped…). **⌘B** hides or shows it. **+** adds a project; the icon next to it adds an orchestrator. At the bottom: **Add a machine…** and the daemon's status, whose menu has **Check for updates**.
+- **The sidebar** lists every agent, grouped by machine, with its state (idle, working, blocked, stopped…). **⌘B** hides or shows it. **+** adds a project; the icon next to it adds an orchestrator. At the bottom: **Add a machine…** and the daemon's status, whose menu has **Check for updates** and **Stop agentyard…**. The first start's setup shows its steps there, with a progress bar for each download.
 - **The top bar** has five buttons at the right, one per page: **Agents**, **Messages**, **Activity**, **Peers** and **Machines**.
 - **An agent's page** is its terminals, as tabs.
 
@@ -18,9 +18,11 @@ Every agent, as a card per machine, with its description and state. **Start the 
 
 - The first tab is the **agent's own window**: Claude Code, running in the project's sandbox.
 - **+** on the tab bar, or **⌘T**, opens a **shell in the same sandbox**, as the `agent` user in `/workspace`. **⌘W** closes it. **⌘1–9** picks a tab; **⌘⇧]** and **⌘⇧[** step through them.
-- Every tab is a terminal in the project's Rex session. Quitting the app closes nothing, and the tabs are where you left them when you open it again. You can also open the same session from Rex.app, or in kitty or Ghostty with `agentyard attach`.
+- Every tab is a terminal in the project's Rex session, on agentyard's own Rex server. Quitting the app closes nothing, and the tabs are where you left them when you open it again. You can also open the same session in a terminal such as kitty or Ghostty with `agentyard attach`.
+- When the agent stops and starts again, its tabs come back as they were: the same order and names, the same tab in focus, each in its folder. A tab that ran a command comes back as a shell that says what ran there (see [[Projects and agents|Projects-and-agents#tabs-come-back]]).
 - **⋯** at the top right: **Restart**, **Stop**, **Settings**, **Remove**.
 - When you change an agent's settings while it runs, a note above the terminal says what changed and whether a restart applies it.
+- While an agent starts, its page shows each step. A download has a progress bar: with how much is done when its size is known, and moving without a percentage when it isn't (a VM image pull, a template build).
 
 **The terminal** is the same in every tab: 256 colours and true colour, a UTF-8 locale and your time zone. Icons from Nerd Fonts (nvim's file icons, prompts) draw if a Nerd Font is installed on the computer, such as Symbols Nerd Font Mono. It's built on Ghostty's terminal core, so it also has:
 
@@ -61,7 +63,7 @@ One row per agent, with the agents it's linked to as chips: **⇄** both ways, *
 
 ![Machines](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/machines.webp)
 
-This computer (its platform, its isolation, its agents) and the other machines you've added over ssh. Each other machine shows whether it's linked, with **Update** and **Remove**, and **Add a project** to add one there. On a Mac, **Permissions** shows whether agents without isolation have Screen Recording and Accessibility, and names the app to add to each list: the one that started the daemon. See [[Other machines]] and [[Isolation]].
+This computer (its platform, its isolation, its agents) and the other machines you've added over ssh. Each other machine shows whether it's linked, with **Update** and **Remove**, and **Add a project** to add one there. Adding a machine shows each step, with a progress bar for each download. On a Mac, **Permissions** shows whether agents without isolation have Screen Recording and Accessibility, and names the app to add to each list: the one that started agentyard's Rex server. It asks from inside that server, so it shows what agents really get. See [[Other machines]] and [[Isolation]].
 
 ## Going to an agent (⌘L)
 
@@ -73,7 +75,17 @@ Type part of an agent's name, or of one of its windows, and press Enter. Agents 
 
 ![The command palette](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/palette.webp)
 
-The actions for the agent on screen (a new shell, restart, stop, settings, remove), the pages, adding a project, an orchestrator or a machine, starting the resident agents, and checking for updates.
+The actions for the agent on screen (a new shell, restart, stop, settings, remove), the pages, adding a project, an orchestrator or a machine, starting the resident agents, checking for updates, and **Stop agentyard…**.
+
+## Stopping agentyard
+
+Quitting the app leaves the agents and the daemon running. To stop everything on this computer, use **Stop agentyard…**: in the app menu on macOS (File on Linux and Windows), in the command palette, or in the daemon's menu at the bottom of the sidebar. Its dialog lists:
+
+- the agents that will stop, with their VMs or sandboxes;
+- the open tasks that fail back to their senders as "stopped by user";
+- the agents on other machines, which keep running: their own daemons run them.
+
+It then stops the agents, the daemon and agentyard's own Rex server, showing each step, and quits the app. It never stops a Rex server agentyard didn't start. Each agent's tabs come back at its next start. It's the same stop as `agentyard down`.
 
 ## Settings
 

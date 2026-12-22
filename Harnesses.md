@@ -2,14 +2,14 @@ An agent runs one coding agent, its **harness**: `harness: <name>` in mesh.yaml,
 
 | Harness | `harness:` | Version | Signs in with |
 |---|---|---|---|
-| Claude Code | `claude` (the default) | yours, if recent enough | your Claude Code login, or an `api_key` |
-| agy | `agy` | 1.6.1 or later | your agy (Google) login, or an `api_key` |
-| [[Codex]] | `codex` | 0.179.0, exactly | your Codex ChatGPT login or OpenAI key, or an `api_key` |
-| [[Copilot CLI]] | `copilot` | 1.0.129, exactly | your Copilot CLI's GitHub login, or an `api_key` |
-| [[OpenCode]] | `opencode` | 2.6.6, exactly | the API key your OpenCode keeps, an `api_key`, or a sign-in in the agent |
-| [[pi]] | `pi` | 1.10.0, exactly | pi's own Anthropic login, an `api_key`, or a sign-in in the agent |
+| Claude Code | `claude` (the default) | yours, if recent enough | any login your Claude Code has (its sign-in, a Console or API key, a token, an `apiKeyHelper`), or an `api_key` |
+| agy | `agy` | 1.6.1 or later | your agy's Google sign-in or Gemini API key, or an `api_key` |
+| [[Codex]] | `codex` | 0.179.0, exactly | your Codex's ChatGPT sign-in or API-key login, or an `api_key` |
+| [[Copilot CLI]] | `copilot` | 1.0.129, exactly | the GitHub token your Copilot CLI uses (its sign-in, a token variable, or the GitHub CLI's), or an `api_key` |
+| [[OpenCode]] | `opencode` | 2.6.6, exactly | your OpenCode's login for the model's provider (a key or a sign-in), an `api_key`, or a sign-in in the agent |
+| [[pi]] | `pi` | 1.10.0, exactly | the login your pi would use (a sign-in, or a key for one of 20 providers), an `api_key`, or a sign-in in the agent |
 
-In every case the agent holds only a placeholder: the real token stays on your machine and is swapped in on the way out ([[Logins and credentials]]).
+There's nothing to set up: whatever login you made in the harness on that machine, a sign-in or an API key, is the one its agents reuse, in the harness's own order. A sandboxed agent holds only a placeholder: the real token stays on your machine and is swapped in on the way out. [[Logins and credentials]] lists, per harness, what's reused, where it's found on each OS, and what isn't reused and why.
 
 ## Versions
 

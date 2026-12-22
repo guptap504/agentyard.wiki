@@ -18,7 +18,7 @@ It's a desktop app for macOS, Linux and Windows, and a command line that does ev
 
 - [[Projects and agents]]: what an agent is, its settings, when it starts and stops, and when its VM restarts.
 - [[Isolation]]: the sandboxes, which one each machine gets, and what to do when one isn't available.
-- [[Logins and credentials]]: how agents use your existing Claude login without ever holding it.
+- [[Logins and credentials]]: how agents reuse any login their harness already has, without ever holding it.
 - [[Agents working together]]: links, tasks, replies, approvals, checkpoints and emergency stops.
 - [[Orchestrators]]: an agent that plans across projects and manages agentyard for you.
 - [[Other machines]]: agents on a dev box or cloud VM over ssh, set up as your user.

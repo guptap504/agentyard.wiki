@@ -6,12 +6,13 @@ Copilot signs in with a GitHub token: the `gho_` token its own sign-in makes, a 
 
 There are three auth modes:
 
-- **reuse**, the default. agentyard reuses your own Copilot login from the machine the daemon runs on. It looks where Copilot looks, in this order:
-  1. the Keychain item `copilot-cli` (macOS)
-  2. `~/.copilot/config.json`, when Copilot stores its token in plaintext (`storeTokenPlaintext`)
-  3. `gh auth token`: the GitHub CLI's login, which Copilot falls back to as well
+- **reuse**, the default. agentyard reuses the GitHub token your own Copilot would use on the machine the daemon runs on. It looks where Copilot looks, in Copilot's order:
+  1. `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, then `GITHUB_TOKEN`, from your login shell
+  2. what the `GITHUB_ASKPASS` program prints
+  3. Copilot's own sign-in: in the OS store (the macOS Keychain item `copilot-cli`, the Linux Secret Service, the Windows Credential Manager), for the user `~/.copilot/config.json` names, or in that file when Copilot stores its token in plaintext (`storeTokenPlaintext`)
+  4. `gh auth token`: the GitHub CLI's login, which Copilot falls back to as well
 
-  agentyard reads only Copilot's own login, never another harness's. Run `copilot login` (or `gh auth login`) on the host once.
+  `$COPILOT_HOME` moves `~/.copilot`, as it does for Copilot. A classic `ghp_` token isn't reused (Copilot refuses those too), and nor is a login on a GitHub Enterprise host (`COPILOT_GH_HOST`, `GH_HOST`) or your own model provider (`COPILOT_PROVIDER_BASE_URL`): the start says so, and to use an `api_key` or `mode: login`. agentyard reads only Copilot's own login, never another harness's. Run `copilot login` (or `gh auth login`) on the host once.
 - **api_key**: a GitHub token that mesh.yaml names, for example `auth: { copilot: { api_key: keychain:copilot-pat } }`. Use a fine-grained token with only the Copilot Requests permission.
 - **login**: the agent signs in itself, once, in its window: type `/login` and follow the device flow. The login stays in the agent's state dir. When the host has no Copilot login, this is what the default falls back to.
 
@@ -63,7 +64,7 @@ Tasks from peers are typed into Copilot's input box, as a bracketed paste follow
 
 ## Windows
 
-Copilot runs on Windows with no isolation, using the pinned `win32` build. agentyard's hooks give Copilot both a `bash` and a `powershell` command. Copilot's shell tool on Windows needs PowerShell 6 or later. agentyard can't read Copilot's login in Windows Credential Manager, so it uses `gh auth token`, or a token stored in plaintext in `%USERPROFILE%\.copilot\config.json`.
+Copilot runs on Windows with no isolation, using the pinned `win32` build. agentyard's hooks give Copilot both a `bash` and a `powershell` command. Copilot's shell tool on Windows needs PowerShell 6 or later. agentyard reads Copilot's login from the Windows Credential Manager, from a token stored in plaintext in `%USERPROFILE%\.copilot\config.json`, or from `gh auth token`.
 
 ## Business and enterprise accounts
 

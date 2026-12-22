@@ -9,20 +9,50 @@ The model comes from mesh.yaml only, as `provider/model`. A model with no provid
 
 ## How it signs in
 
-The agent never holds a real key. It gets a placeholder that looks like the provider's key, and agentyard swaps the real key in on requests to that provider's API. The swap is done by smolvm in a microVM, and by agentyard's swap proxy everywhere else.
+The agent never holds a real key or token. It gets a placeholder, and agentyard swaps the real one in on requests to that provider's API hosts only. The swap is done by smolvm in a microVM, and by agentyard's swap proxy everywhere else.
 
-- **Reuse** (the default): the API key your own OpenCode keeps on this machine, in `~/.local/share/opencode/opencode.db`. agentyard reads it again whenever it changes there. It reuses Anthropic's key, or OpenAI's if there's no Anthropic key, and only an API key. It never reuses a sign-in that refreshes itself (GitHub Copilot, ChatGPT), and it never reads another harness's login.
-- **API key**: `auth: { opencode: { api_key: keychain:anthropic-key } }` (also `env:` and `file:`). This overrides the reused key.
-- **Login**: a provider agentyard can't swap a key for, such as `github-copilot/…`, signs in inside the agent's own window, once (`/connect`). agentyard opens only that provider's sign-in and API hosts.
+- **Reuse** (the default): whatever login your own OpenCode has on this machine for the agent's model's provider: an API key, or a sign-in. With no model, the first login agentyard can reuse. It never reads another harness's login (not Claude Code's for Anthropic, not Codex's for OpenAI).
+  - **Sign-ins:** ChatGPT, GitHub Copilot, OpenCode Zen, xAI and a Google AI plan.
+  - **API keys:** Anthropic, OpenAI, Google, OpenRouter, Groq, Mistral, DeepSeek, Together, Fireworks, Cerebras, Moonshot, Cohere, DeepInfra, xAI and Zen.
+  - agentyard copies the access token or key only. The refresh token never leaves your OpenCode.
+  - The agent's own OpenCode is signed in with a placeholder, a login that never expires, so it never refreshes. Your OpenCode renews its own sign-ins when you use it, and agentyard picks up the new token before the old one expires.
+  - If a sign-in is about to expire and nothing has renewed it, agentyard says so: run `opencode` on this machine once.
+  - The agent's start says which login it reuses, and so does `agentyard status`, for example `reusing the host OpenCode's ChatGPT sign-in (you@example.com)`. They name the provider and the kind of login, never the secret.
+- **API key**: `auth: { opencode: { api_key: keychain:anthropic-key } }` (also `env:` and `file:`). This overrides the reused login.
+- **Login**: set `auth: { opencode: { mode: login } }` and sign in once inside the agent's own window (`/connect`). This is what agents use for a provider agentyard doesn't know. agentyard opens only that provider's sign-in and API hosts.
+
+### Where your OpenCode keeps logins
+
+| Version | Where | What |
+|---|---|---|
+| 2.x (2.0 to 2.6, including 2.2.6 and 2.6.6) | `opencode.db` in its data dir | one or more logins per provider; the active one is used |
+| 1.x | `auth.json` in its data dir | one login per provider |
+
+Its data dir is `$XDG_DATA_HOME/opencode` if that's set, else `~/.local/share/opencode`. That holds on Windows too: `%USERPROFILE%\.local\share\opencode`, not `%APPDATA%`.
+
+agentyard reads it without disturbing a running OpenCode. If OpenCode holds the database locked for longer than agentyard waits, the agent's start says the database is busy, not that you have no login, and agentyard tries again later.
+
+### What isn't reused, and why
+
+The start fails and says what your OpenCode has and why it can't be used. `agentyard spec` and the app warn before the start.
+
+- **Claude Pro/Max**: OpenCode 2.6.6 has no such sign-in.
+- **1.x's GitHub Copilot sign-in**: it keeps the GitHub token as its refresh token. Sign in again with 2.x.
+- **GitHub Enterprise, another OpenCode Console, a Copilot endpoint agentyard doesn't know**: the token would go to hosts agentyard doesn't swap for.
+- **Amazon Bedrock** (each request is signed, not sent with a token), **Azure**, **Google Vertex** and **GitLab**: each needs its own endpoint or a login another tool keeps.
+- **A provider agentyard doesn't know**: use `api_key` or `mode: login`.
+
+If a provider refuses the reused login (a 401), that turn fails, and agentyard says the reused login was refused. The agent can't renew the login itself, and nothing changes in your OpenCode: use `opencode` on this machine, or sign in there again.
 
 ## What's reused, and what isn't
 
 Each agent has its own OpenCode config, data and state, in `<state>/opencode` (in `/state/opencode` in a sandbox). It always starts with `--standalone` and one fixed session, `ses_agentyard`, so it never joins your own OpenCode server, sessions or settings. Restarting the agent resumes that session.
 
-agentyard writes three files into the agent's config dir:
+agentyard writes four files into the agent's config dir:
 
 - **`opencode.json`**: agentyard sets only its own keys and keeps everything else. It turns off updates, sharing and web search, adds the MCP servers (agentyard's, and the spec's, with code mode off), adds the permission rules (see below), and turns off the claude-agent provider.
-- **`plugins/agentyard.js`**: reports OpenCode's events to agentyard (that's how agentyard knows whether the agent is working, blocked or idle), and puts the agent's brief (who it is, its peers) into the session's instructions.
+- **`plugins/agentyard.js`**: signs OpenCode in with the reused login at its start, reports OpenCode's events to agentyard (that's how agentyard knows whether the agent is working, blocked or idle), and puts the agent's brief (who it is, its peers) into the session's instructions.
+- **`agentyard-login.json`**: the login the plugin signs in with: the placeholder, never a secret. It's rewritten at every start, and removed when the agent reuses nothing.
 - **`AGENTS.md`**: the spec's `instructions`. The repo's own `AGENTS.md` is still read.
 
 The project's own `opencode.json` (or `.opencode/opencode.json`) still applies on top, as in OpenCode itself. MCP servers it declares are listed in the app.
@@ -31,13 +61,13 @@ Tasks are typed into the agent's window, like a person would type them. A `wait=
 
 ## Per isolation
 
-- **microVM**: the template installs the pinned Linux build (checked against its sha256) into `/opt/opencode`. Its egress is the provider's API host alone. `opencode.ai` and `models.opencode.ai` are never allowed.
-- **gVisor and dev container**: the same template. The key placeholder comes from the agent's env file, and OpenCode reaches the provider through agentyard's swap proxy, whose CA it trusts (`NODE_EXTRA_CA_CERTS`).
-- **None**: `agentyard setup` installs the pinned build for your OS into `~/.local/share/agentyard/opencode-2.6.6`, unless your own OpenCode is exactly 2.6.6 (agentyard's plugin uses OpenCode's experimental plugin API, so a newer one isn't used for agents; yours stays as it is). The agent runs as you, with its own config, data and state dirs (`OPENCODE_CONFIG_DIR`, `XDG_DATA_HOME`, `XDG_STATE_HOME`), so it doesn't see your sessions or logins. On Windows the install is a PowerShell download, checked against its sha256.
+- **microVM**: the template installs the pinned Linux build (checked against its sha256) into `/opt/opencode`. Its egress is only the reused login's API hosts, never a sign-in's token endpoint. `opencode.ai` is allowed only for an OpenCode Zen login, and `models.opencode.ai` never. smolvm can't limit a token to paths, so a Zen sign-in's token could reach its token endpoint on `opencode.ai` too.
+- **gVisor and dev container**: the same template. The placeholder comes from the agent's env file, and OpenCode reaches the provider through agentyard's swap proxy, whose CA it trusts (`NODE_EXTRA_CA_CERTS`). The swap proxy also limits a sign-in's token to its paths where a host serves the token endpoint too (OpenCode Zen's `opencode.ai`).
+- **None**: `agentyard setup` installs the pinned build for your OS into `~/.local/share/agentyard/opencode-2.6.6`, unless your own OpenCode is exactly 2.6.6 (agentyard's plugin uses OpenCode's experimental plugin API, so a newer one isn't used for agents; yours stays as it is). The agent runs as you, with its own config, data, state and cache dirs (`OPENCODE_CONFIG_DIR`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME`), so it doesn't see your sessions or logins. An agent whose dirs would be yours doesn't start. On Windows the install is a PowerShell download, checked against its sha256.
 
 ## Good to know
 
 - **Permissions.** `permissions: default` asks before a shell command, a file edit or write, code it runs and a web fetch, as Claude Code's default does; reads, searches and MCP tools don't ask. (OpenCode's own defaults allow everything, so agentyard writes these rules into `opencode.json`.) `allow` adds your list after them, as allow rules (`shell(git status)`, `webfetch`), and `skip` runs with `--auto`. A permission prompt shows the agent as **blocked** until you answer it in its window.
 - **Ctrl+C** on an empty prompt quits OpenCode. agentyard never sends it; to stop a working turn, press **Esc twice** in its window. If you quit it yourself, agentyard sees the exit, and the agent restarts on its next task.
 - **Starting** can take a while on a busy machine. Past 30 s without OpenCode's start event, `agentyard up` warns that the start is late and keeps waiting; it's an error only after 2 minutes.
-- Only one key is reused per machine. If an agent's model is from a different provider than that key, `agentyard spec` and the agent's settings in the app warn before it starts, and say what to do: give that agent its own `api_key` for its provider, set `auth: { opencode: { mode: login } }` and sign in inside the agent (`/connect`), or pick a model of the reused key's provider.
+- **Agents on one machine can reuse different providers' logins.** Each provider's login is kept apart, so an OpenAI agent and a Copilot agent each get their own.

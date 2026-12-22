@@ -11,6 +11,7 @@ On Linux and Windows, read **Ctrl+Shift** wherever this page says **⌘**.
 - Each write is an Activity entry: "drew 7 shapes and 6 arrows on its canvas". Canvas writes never notify you.
 - A link on a shape opens in your browser, but only after the app shows you the whole address and you say **Open in browser**.
 - It follows the app's theme.
+- On Windows it needs the WebView2 Runtime 1.0.2365.46 or later, which usually updates itself (see [[Troubleshooting|Troubleshooting#the-canvas-is-blank-on-windows]]).
 
 ## The tools
 
@@ -60,7 +61,7 @@ Limits: 5,000 shapes and 8 MB a canvas, 4,000 characters of text a shape, 64 KB 
 
 An agent writes what the canvas shows, so the canvas is treated as untrusted content.
 
-- **Excalidraw runs in a sandboxed frame** (`sandbox="allow-scripts"`, without `allow-same-origin`): its own page and bundle, with an opaque origin. It can't read the app's page, storage or cookies, open windows or navigate the app. It doesn't load the app's backend runtime, and a guard in front of the app's asset server refuses its requests to the runtime's endpoints (Wails takes any request there outside its server mode): every request without the runtime's own headers, every request from the frame's origin, and the preflight that adding those headers would need.
+- **Excalidraw runs in a sandboxed frame** (`sandbox="allow-scripts"`, without `allow-same-origin`): its own page and bundle, with an opaque origin. It can't read the app's page, storage or cookies, open windows or navigate the app. It doesn't load the app's backend runtime, and a guard in front of the app's asset server refuses its requests to the runtime's endpoints (Wails takes any request there outside its server mode): every request from the frame's origin, every request without a header only the runtime itself sends (`x-wails-client-id`, `x-wails-stream-session`), and the preflight that adding such a header would need. Wails adds its window headers (`x-wails-window-id`, `x-wails-window-name`) to every request a window makes, the frame's too, so the guard doesn't count those.
 - **It says six things, and only to the app**: the scene, a save, the theme, a link, an app shortcut, ready. The app checks each message's source and shape before acting.
 - **What the daemon keeps out of a canvas**: embedded web pages and iframes (turned into plain rectangles), links other than http, https and mailto, images other than PNG, JPEG, WebP and GIF, oversized shapes and images. An agent's write with such a link or colour is refused; a canvas file that has them anyway (written by hand, or by an older version) has them dropped when it's read, and the app says what above the canvas.
 - **Links** open in your browser, never in the app, after you've seen and confirmed the whole address.

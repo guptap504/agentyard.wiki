@@ -1,6 +1,6 @@
 agentyard reads two files. The app edits them for you, keeping your comments and layout; you can also edit them by hand. A mistake is reported with its file, line and column, and a typo in a key gets a suggestion.
 
-- **`~/.agentyard/mesh.yaml`**: yours. Which projects exist, how they're linked, and your policy. (`AGENTYARD_HOME` moves the whole folder.)
+- **`~/.agentyard/mesh.yaml`**: yours. Which projects exist, how they're linked, and your policy. (`AGENTYARD_HOME` moves the whole folder, agentyard's Rex server in `rex/` included.)
 - **`<project>/.agentyard.yaml`**: the repo's, checked in, optional. What the agent needs.
 
 `agentyard spec <project>` shows the result for one agent, with where each value came from.
@@ -61,9 +61,9 @@ Any key from the repo spec below (written flat, without its section), plus:
 | `inbound` | `auto` (default), `ask`, `queue` | What a new task does while you're at its terminal (see [[Agents working together]]) |
 | `approval_required` | `true`, `false` | Every task to it waits for your approval |
 | `idle_timeout` | `off` (default), a duration such as `30m` | Stop it after that long idle, only if agentyard started it for a task and you never touched it |
-| `auth` | `{ claude: { api_key: … } }` or `{ claude: { mode: … } }` | How it logs in (see [[Logins and credentials]]) |
+| `auth` | `{ <harness>: { api_key: … } }` or `{ <harness>: { mode: … } }` | How it logs in. Unset: it reuses any login its harness has on the machine (see [[Logins and credentials]]) |
 | `egress_remove` | hosts | Hosts to take off the allowlist the repo asked for |
-| `tabs` | `vm` (default), `host` | Whether tabs you open from Rex.app become sandbox shells |
+| `tabs` | `vm` (default), `host` | Whether a plain tab someone opens in the session with a Rex client becomes a sandbox shell |
 | `rex` | `host` (default), `vm` | `vm`: the project's whole Rex session runs inside its VM |
 
 ### `hosts:`
