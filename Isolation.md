@@ -36,7 +36,7 @@ The default on Linux without a usable hypervisor. Setup installs gVisor into `~/
 - The agent is the sandbox's root, mapped to your account, so the files it writes are yours.
 - Anything outside the shared folders (packages it installs, `/tmp`) is lost when it stops. Builds are slower than in a VM.
 - CPU and memory limits aren't enforced (a rootless sandbox gets no cgroup of its own); the settings say so.
-- Not available: agy, `rex: vm`, ephemeral workers.
+- Not available: `rex: vm`, ephemeral workers.
 
 **Ubuntu 24.04 and later** block the user namespaces gVisor needs. Setup writes an AppArmor profile for it and shows the one admin command that installs it. Until then, agents run without isolation.
 
@@ -70,19 +70,19 @@ You don't need a `devcontainer.json`: agentyard writes one from the agent's sett
 - The container has no network (`--network=none`), no capabilities and `no-new-privileges`. Egress goes through agentyard's proxy, with the allowlist and the credential swap; tools must honour `HTTPS_PROXY`.
 - On a Mac the engine runs in its own Linux VM (OrbStack, Docker Desktop…), so an escape lands in that VM. With rootful Docker on Linux, an escape is root on that machine, and the app says so.
 - **Rootless Docker on Linux works, with a warning.** The agent's uid inside is a subordinate uid outside, so agentyard shares the folders with it through ACLs and gives its files back to you when it stops. Rootless Podman maps the agent to your own account and avoids this.
-- Not available: agy, `rex: vm`, ephemeral workers, and `auth: login`.
+- Not available: `rex: vm`, ephemeral workers, and `auth: login`.
 
 ## No isolation
 
-When the machine has no sandbox, or you pick `isolation: none`, the agent is your own Claude Code, started in its project folder in the project's Rex session. It can read and change everything your account can, so:
+When the machine has no sandbox, or you pick `isolation: none`, the agent's harness runs on this machine as you, started in its project folder in the project's Rex session. It can read and change everything your account can, so:
 
-- Claude asks before each tool use, unless the agent's spec sets `permissions: skip`;
+- the harness asks before each tool use, unless the agent's spec sets `permissions: skip`;
 - every start, the add dialog and the Agents page say that it isn't isolated, and why;
 - where an admin step would give it a sandbox, the Agents page shows that step.
 
 Even unisolated, an agent's harness runs with its own config folder and a placeholder, and agentyard's swap proxy puts the real token in on its way to the provider. Claude Code is the exception: unisolated, it's your own Claude Code, and uses its own sign-in when it has one (see [[Logins and credentials]]).
 
-Not available without a sandbox: agy, `rex: vm`, orchestrators and ephemeral workers.
+Not available without a sandbox: `rex: vm`, orchestrators and ephemeral workers.
 
 ### On a Mac: screenshots and computer use
 
