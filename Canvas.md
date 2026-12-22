@@ -1,10 +1,12 @@
-Every agent has a **canvas**: an [Excalidraw](https://excalidraw.com) whiteboard, as a tab beside its terminal, that you and the agent both draw on. It's best for an agent to explain architecture: ask "draw how the services in this repo talk to each other" and it draws the diagram, which you can then move, recolour and annotate, and it reads back.
+Every agent has a **canvas**: an [Excalidraw](https://excalidraw.com) whiteboard, as a tab you open beside its terminal, that you and the agent both draw on. It's best for an agent to explain architecture: ask "draw how the services in this repo talk to each other" and it draws the diagram, which you can then move, recolour and annotate, and it reads back.
 
 On Linux and Windows, read **Ctrl+Shift** wherever this page says **⌘**.
 
 ## Using it
 
-- **canvas**, the tab right after the agent's own on its page (before its shells), shows its canvas in place of the terminal. **⌘W** goes back to the window; **⌘→** and **⌘←** step through the tabs in that order.
+- **Open it** from the agent's **⋯** menu (**Open canvas**), or **⌘K** › **Canvas: show/hide**. The app remembers, for each agent, whether it's open.
+- **canvas**, the tab right after the agent's own on its page (before the [[Editor]] and its shells), shows its canvas in place of the terminal. **⌘W** closes the tab (the drawing stays); **⌘→** and **⌘←** step through the tabs in that order.
+- **When the agent draws** and its canvas is closed, the tab opens by itself, but what you're looking at stays on screen.
 - It's there whether or not the agent runs, and for agents on other machines too.
 - The agent's drawing shows up as it writes, its first diagram fitted to the view. Your edits are saved as you make them (within half a second), and the agent sees them the next time it reads the canvas.
 - You and the agent can change the canvas at the same time. Changes merge shape by shape: the agent changing one box never undoes your edit to another. When you both change the same shape at once, the later change wins.

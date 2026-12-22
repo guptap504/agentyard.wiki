@@ -13,6 +13,7 @@
 - [[Agents working together]]
 - [[Orchestrators]]
 - [[Canvas]]
+- [[Editor]]
 - [[Ports]]
 - [[What every agent has]]
 - [[What an agent can change]]
