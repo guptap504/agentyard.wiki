@@ -4,7 +4,7 @@ On Linux and Windows, read **Ctrl+Shift** wherever this page says **⌘**.
 
 ## Using it
 
-- **canvas**, after the agent's windows on its page, shows its canvas in place of the terminal. **⌘W** goes back to the window; **⌘⇧]** and **⌘⇧[** step through the windows and the canvas.
+- **canvas**, the tab right after the agent's own on its page (before its shells), shows its canvas in place of the terminal. **⌘W** goes back to the window; **⌘→** and **⌘←** step through the tabs in that order.
 - It's there whether or not the agent runs, and for agents on other machines too.
 - The agent's drawing shows up as it writes, its first diagram fitted to the view. Your edits are saved as you make them (within half a second), and the agent sees them the next time it reads the canvas.
 - You and the agent can change the canvas at the same time. Changes merge shape by shape: the agent changing one box never undoes your edit to another. When you both change the same shape at once, the later change wins.
@@ -70,4 +70,4 @@ An agent writes what the canvas shows, so the canvas is treated as untrusted con
 
 ## Keyboard
 
-The app's shortcuts are the app's on the canvas too, as in the terminal: **⌘K**, **⌘L**, **⌘J**, **⌘B**, **⌘1–9**, **⌘T**, **⌘W**, **⌘↑** and **⌘↓**, **⌘⇧]** and **⌘⇧[**, and the top bar's **⌘⇧** letters. **⌘F** stays Excalidraw's: it finds text on the canvas. Excalidraw's own shortcuts that clash are reached another way: add a link (**⌘K** in Excalidraw) from a shape's right-click menu. On macOS, Excalidraw's command palette (**⌘/**, **⌘⇧P**) isn't there; on Linux and Windows its **Ctrl+/** still opens it. Saving, opening and exporting files are taken out of the canvas's menu: the file is the agent's state.
+The app's shortcuts are the app's on the canvas too, as in the terminal: **⌘K**, **⌘L**, **⌘J**, **⌘B**, **⌘1–9**, **⌘T**, **⌘W**, **⌘↑** and **⌘↓**, **⌘→** and **⌘←** (not while you type in a text box), and the top bar's **⌘⇧** letters. **⌘F** stays Excalidraw's: it finds text on the canvas. Excalidraw's own shortcuts that clash are reached another way: add a link (**⌘K** in Excalidraw) from a shape's right-click menu. On macOS, Excalidraw's command palette (**⌘/**, **⌘⇧P**) isn't there; on Linux and Windows its **Ctrl+/** still opens it. Saving, opening and exporting files are taken out of the canvas's menu: the file is the agent's state.

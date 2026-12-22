@@ -17,7 +17,7 @@ Every agent, as a card per machine, with its description and state. **Start the 
 ![An agent's terminal](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/agent-terminal.webp)
 
 - The first tab is the **agent's own window**: Claude Code, running in the project's sandbox.
-- **+** on the tab bar, or **⌘T**, opens a **shell in the same sandbox**, as the `agent` user in `/workspace`. **⌘W** closes it. **⌘1–9** picks a tab; **⌘⇧]** and **⌘⇧[** step through them.
+- **+** on the tab bar, or **⌘T**, opens a **shell in the same sandbox**, as the `agent` user in `/workspace`. **⌘W** closes it. **⌘1–9** picks a tab; **⌘→** and **⌘←** step through them.
 - Every tab is a terminal in the project's Rex session, on agentyard's own Rex server. Quitting the app closes nothing, and the tabs are where you left them when you open it again. You can also open the same session in a terminal such as kitty or Ghostty with `agentyard attach`.
 - When the agent stops and starts again, its tabs come back as they were: the same order and names, the same tab in focus, each in its folder. A tab that ran a command comes back as a shell that says what ran there (see [[Projects and agents|Projects-and-agents#tabs-come-back]]).
 - **⋯** at the top right: **Restart**, **Stop**, **Settings**, **Remove**.
@@ -69,7 +69,7 @@ This computer (its platform, its isolation, its agents) and the other machines y
 
 ![The agent switcher](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/switcher.webp)
 
-Type part of an agent's name, or of one of its windows, and press Enter. Agents on other machines say which machine.
+Running agents come first, then the ones that aren't, each in the sidebar's order. Type part of an agent's name, or of one of its windows, and press Enter: the best match comes first. Agents on other machines say which machine.
 
 ## Commands (⌘K)
 
@@ -94,6 +94,7 @@ It then stops the agents, the daemon and agentyard's own Rex server, showing eac
 **Settings** (from **⋯** or ⌘K) edits the agent's entry in `mesh.yaml`. "Default" leaves a key unset, so the project's `.agentyard.yaml` or your mesh defaults apply. The tabs:
 
 - **Agent:** the coding agent and model, the description other agents see, extra instructions, and how it takes work: resident or started when needed, an idle timeout, how it takes new tasks, and whether each needs your approval.
+  The model starts at the coding agent's own default. Its last choice, **Choose another model…**, asks the coding agent on the agent's machine which models it can use with the login there, each time you choose it, so a login you've made since shows. OpenCode, Codex and agy answer with their own lists (agy needs you signed in); Claude Code offers its aliases (opus, sonnet, haiku). You can also type any model ID.
 - **Isolation & login:** the sandbox, and how it logs in.
 - **Access:** the hosts it may reach, the other projects it may read, ports, and **Folders**: folders of its machine it can use, each at a path you choose inside the sandbox, read-only unless you switch it to writable. It warns when a folder holds credentials (such as `~/.ssh`) or is writable. A change applies at its next start. **SSH** lets it use keys from your SSH agent for git over SSH, without copying them in: tick the keys and list the servers (see [[Logins and credentials]]).
 - **Tools & MCP:** whether Claude asks before using a tool, the allowed tools, and MCP servers.
@@ -113,11 +114,11 @@ The app takes these before the program in the terminal does.
 | ⌘K | Commands: this agent's actions, the pages, add a project or machine |
 | ⌘J | The next agent that needs you |
 | ⌘↓, ⌘↑ | Next, previous agent |
-| ⌘⌫ | Back to where you were: the previous window, or the previous page |
+| ⌘⌫ | Back to the agent or page you were on before, as it is now (it doesn't step between one agent's tabs: ⌘→ and ⌘← do) |
 | ⌘B | Show or hide the sidebar |
 | ⌘⇧A, ⌘⇧M, ⌘⇧E, ⌘⇧P, ⌘⇧H | Agents, Messages, Activity, Peers, Machines (press it again to go back to Agents) |
 | ⌘1 … ⌘9 | A window of this agent, by its place |
-| ⌘⇧], ⌘⇧[ | Next, previous window |
+| ⌘→, ⌘← | Next, previous tab: the agent, its canvas, its shells (in a text box, they stay its) |
 | ⌘T | A new shell where the agent runs |
 | ⌘W | Close the shell (the agent's own window stays) |
 | ⌘F | Find in the window, its history too |

@@ -35,6 +35,6 @@ Permissions: under `default` Codex runs with approval `on-request` in its own `w
 
 - **microVM**: Codex is a tool layer (the pinned package, sha256-checked). Egress: `chatgpt.com` (a reused sign-in), `api.openai.com` (an API key, reused or named), plus `auth.openai.com` only in login mode. smolvm's credential swap doesn't forward WebSockets, so Codex uses HTTPS there (it switches at once).
 - **dev container** and **gVisor**: the same files and egress; the daemon's swap proxy holds the credential, and Codex's WebSocket transport goes through it.
-- **none**: setup installs the pinned package under `~/.local/share/agentyard/codex-0.179.0` (as you, never root), or uses a `codex` already on your PATH only if it's exactly 0.179.0 (a newer one is left alone). The agent's own `CODEX_HOME` keeps your `~/.codex` sessions, settings and login apart.
+- **none**: the agent's first start installs the pinned package under `~/.local/share/agentyard/codex-0.179.0` (as you, never root), or uses a `codex` already on your PATH if it's on the pinned release line, 0.179.x at or above 0.179.0 (a newer minor version is left alone). The agent's own `CODEX_HOME` keeps your `~/.codex` sessions, settings and login apart.
 
 Notes: Codex makes one small extra model call per new conversation (its thread title), and fetches an announcement tip from `raw.githubusercontent.com` at start, which no setting turns off (denied in a sandbox, harmless; an unisolated agent makes the request, as your own Codex does).

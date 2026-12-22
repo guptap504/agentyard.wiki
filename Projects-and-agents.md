@@ -2,7 +2,7 @@ An **agent** is a coding agent (Claude Code, or agy) bound to one project folder
 
 **One folder, one agent.** A folder that's already a project can't be added again, from the app, the command line or an orchestrator: agentyard says which project it is.
 
-**Names are unique on a machine.** An agent's sandbox is named after it (`<name>-agent`), so no two agents on one machine may share a name, even in different agentyard homes. Adding one whose name another home there uses is refused, naming that home. The same name on two different machines is fine: `api` and `api@devbox` are told apart.
+**Names are unique in a home.** No two agents in one agentyard home may share a name. Two homes on one machine may each have an `api`: an agent's sandbox is named after it, and every home but the default one (`~/.agentyard`) starts its sandboxes' names with its own short prefix, so `api` runs in `api-agent` there and in, say, `ay3f9c2a-api-agent` in `$AGENTYARD_HOME`. The same name on two different machines is fine too: `api` and `api@devbox` are told apart.
 
 ## Two config files
 

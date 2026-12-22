@@ -5,7 +5,7 @@ projects:
   api: { path: ~/code/api, harness: opencode, model: anthropic/claude-sonnet-5-5 }
 ```
 
-The model comes from mesh.yaml only, as `provider/model`. A model with no provider is Anthropic's.
+The model comes from mesh.yaml (or the app's settings), as `provider/model`. A model with no provider is Anthropic's. In the app, **Choose another model…** lists what `opencode models` lists with your login: an OpenCode Zen key lists the `opencode/…` models. A model of another provider can be typed in, such as `opencode-go/deepseek-v4-pro`, which uses the same key.
 
 ## How it signs in
 
@@ -63,7 +63,7 @@ Tasks are typed into the agent's window, like a person would type them. A `wait=
 
 - **microVM**: the template installs the pinned Linux build (checked against its sha256) into `/opt/opencode`. Its egress is only the reused login's API hosts, never a sign-in's token endpoint. `opencode.ai` is allowed only for an OpenCode Zen login, and `models.opencode.ai` never. smolvm can't limit a token to paths, so a Zen sign-in's token could reach its token endpoint on `opencode.ai` too.
 - **gVisor and dev container**: the same template. The placeholder comes from the agent's env file, and OpenCode reaches the provider through agentyard's swap proxy, whose CA it trusts (`NODE_EXTRA_CA_CERTS`). The swap proxy also limits a sign-in's token to its paths where a host serves the token endpoint too (OpenCode Zen's `opencode.ai`).
-- **None**: `agentyard setup` installs the pinned build for your OS into `~/.local/share/agentyard/opencode-2.6.6`, unless your own OpenCode is exactly 2.6.6 (agentyard's plugin uses OpenCode's experimental plugin API, so a newer one isn't used for agents; yours stays as it is). The agent runs as you, with its own config, data, state and cache dirs (`OPENCODE_CONFIG_DIR`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME`), so it doesn't see your sessions or logins. An agent whose dirs would be yours doesn't start. On Windows the install is a PowerShell download, checked against its sha256.
+- **None**: the agent's first start installs the pinned build for your OS into `~/.local/share/agentyard/opencode-2.6.6`, unless your own OpenCode is on the pinned release line, 2.6.x at or above 2.6.6 (agentyard's plugin uses OpenCode's experimental plugin API, so a newer minor version, 2.7 say, isn't used for agents until agentyard pins it; yours stays as it is). The agent runs as you, with its own config, data, state and cache dirs (`OPENCODE_CONFIG_DIR`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME`), so it doesn't see your sessions or logins. An agent whose dirs would be yours doesn't start. On Windows the install is a PowerShell download, checked against its sha256.
 
 ## Good to know
 

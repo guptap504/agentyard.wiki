@@ -18,11 +18,12 @@ Opening the app starts agentyard's **daemon**, the background program that runs 
 
 - **smolvm and Rex.** If the pinned versions are already installed (Homebrew's smolvm, the `rex` program of an installed Rex), it uses them. Otherwise it downloads them and checks their pinned checksums (and, on macOS, their signatures): into `~/.agentyard/runtime`, and on macOS Rex into `~/Applications`. Each download shows a progress bar in the app, and a line with its size and speed in a terminal.
 - **The sandbox check.** It looks for what this computer can run: microVMs need Hypervisor.framework (a Mac with Apple silicon), a `/dev/kvm` you can open (Linux), or the Windows Hypervisor Platform with Developer Mode on (Windows). On Linux without one it installs gVisor (about 77 MB) into `~/.agentyard/runtime/gvisor`. [[Isolation]] explains the options.
-- **Claude Code.** In a sandbox, Claude Code comes as a shared, read-only layer. With no sandbox, it uses the `claude` you have, or installs one with Anthropic's installer into `~/.local/bin`.
 
 Setup never runs anything as root or as an administrator. When an admin step would unlock a sandbox (joining the `kvm` group, or turning on the Windows Hypervisor Platform and Developer Mode), the app shows the exact command with a **Copy** button, and you run it yourself.
 
-The first time an agent starts on a computer, Claude Code may show its own first-run screens (theme, login). Answer them once in the agent's terminal.
+Setup installs no coding agent. An agent gets its own harness when it first starts, and only that one: in a sandbox, as a shared, read-only layer; with no sandbox, the one you already have (`claude`, `codex`, `opencode` and so on, when it's a version agentyard supports), else agentyard installs it as you, with a progress bar: Claude Code with Anthropic's installer into `~/.local/bin`, the others into `~/.local/share/agentyard`.
+
+The first time an agent starts on a computer, its harness may show its own first-run screens (theme, login). Answer them once in the agent's terminal.
 
 From a terminal, `agentyard setup --check` shows what's there and changes nothing; `agentyard setup` runs setup now.
 
@@ -97,6 +98,6 @@ A build made this way doesn't update itself.
 3. `agentyard clean --yes --seeds` removes the templates and caches nothing uses any more.
 4. Delete the app, and `~/.agentyard`. If you ran `agentyard service install`, run `agentyard service uninstall` first.
 
-On Windows, uninstall agentyard from Settings › Apps. The uninstaller stops agentyard first, as `agentyard down` does: it lists the agents that run and asks, then stops them, the daemon and agentyard's Rex server, and ends what's left of agentyard's own programs from that install. It never stops a Rex server agentyard didn't start. Its option **Also remove agentyard's data** (unticked by default) also deletes the agentyard home, `%USERPROFILE%\.agentyard`: agents' state, the logins it stored, and settings. It removes only a folder that really is an agentyard home. Installing a new version over an old one stops agentyard the same way.
+On Windows, uninstall agentyard from Settings › Apps. The uninstaller stops agentyard first, as `agentyard down` does: it lists the agents that run and asks, then stops them, the daemon and agentyard's Rex server, and ends what's left of agentyard's own programs from that install. It never stops a Rex server agentyard didn't start. Its option **Also remove agentyard's data** (unticked by default) also deletes the agentyard home, `%USERPROFILE%\.agentyard` (agents' state, the logins it stored, and settings), once agentyard's programs have exited, and the coding agents agentyard installed for agents with no sandbox, `%USERPROFILE%\.local\share\agentyard`. It removes only a folder that really is an agentyard home. A coding agent you installed yourself (your own `claude`, say) stays. Installing a new version over an old one stops agentyard the same way.
 
 Your project folders are never touched.

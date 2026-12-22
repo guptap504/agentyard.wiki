@@ -51,7 +51,7 @@ pi starts with `PI_OFFLINE=1`: no version check, no model catalog download and n
 - **microVM:** pi is in the template, from the pinned release archive, checked against its SHA-256 sum. The placeholder is swapped by smolvm.
 - **Dev container:** the same template image. The placeholder is swapped by agentyard's credential proxy.
 - **gVisor:** as the microVM, swapped by agentyard's credential proxy.
-- **No sandbox:** agentyard installs the pinned pi into `~/.local/share/agentyard/pi-1.10.0` (on Windows, the same folder under your user profile) as you. Your own `pi` on your PATH, if any, is not used or changed. The agent still has its own pi dir, and gets the placeholder through agentyard's credential proxy.
+- **No sandbox:** agentyard installs the pinned pi into `~/.local/share/agentyard/pi-1.10.0` (on Windows, the same folder under your user profile) as you. Your own `pi` on your PATH is used instead only if it's on the pinned release line, 1.10.x at or above 1.10.0; it's never changed. The agent still has its own pi dir, and gets the placeholder through agentyard's credential proxy.
 
 On Windows, pi's `bash` tool needs Git for Windows' bash.
 

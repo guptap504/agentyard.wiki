@@ -26,7 +26,7 @@ Build, start, the isolation and key-swap checks, ports, a daemon restart, stop a
 | Linux x86-64 cloud VM (no KVM until the `kvm` group) | ✓ after the admin step, then the default | admin step shown | ✓ rootless Docker | ✓ before the admin step |
 | Windows 11 (x86-64) | ✓ | not on Windows | not on Windows | ✓ |
 
-Built for Windows but not yet checked on a Windows machine: the canvas there, the installer's and uninstaller's stop, and reading logins from the Credential Manager.
+Checked on a Windows 11 VM with no sandbox: installing per user, an unisolated agent and its tabs across stops, the canvas, **Stop agentyard…**, and the uninstaller's stop and data removal, with no console windows. Built for Windows but not yet checked on a Windows machine: reading logins from the Credential Manager.
 
 The end-to-end scenario (one agent asks another for an API change, which makes it and replies) passes through the real binary, including a delegation of over two minutes, a killed agent, a closed window and a daemon restart mid-task. See [[Development]].
 
