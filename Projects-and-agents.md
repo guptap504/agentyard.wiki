@@ -31,6 +31,8 @@ A new agent starts as soon as you add it in the app.
 
 A stop fails the agent's in-flight tasks back to their senders, as "stopped by user".
 
+**Stopping or restarting an agent that's still starting** (building its template, booting its VM) cancels that start. A stop puts down whatever the start got to, its VM included, and the agent stays stopped. A restart, or a start after the stop, begins again from its spec.
+
 ## Sessions are persistent
 
 Every agent's windows are terminals in a Rex session, held by agentyard's own Rex server (one per agentyard home, see [[Install|Install#agentyards-rex-server]]), not by the app. Quit the app or restart the daemon, and the agent, its shells and whatever runs in them carry on. Reopen the app (or `agentyard attach`) and they're where you left them. If the Rex server itself stops, the daemon starts it again, and each agent's harness is relaunched to continue its conversation.
