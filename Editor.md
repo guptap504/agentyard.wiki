@@ -1,4 +1,4 @@
-Every project's agent has an **editor** tab you open on demand: the project's folder, to open, edit and save its files, beside the agent's terminal and its [[Canvas]]. An orchestrator has no folder, so no editor.
+Every project's agent has an **editor** tab you open on demand: the project's folder, to open, edit and save its files, and its git changes, to stage, commit and push them, beside the agent's terminal and its [[Canvas]]. An orchestrator has no folder, so no editor.
 
 Open it from the agent's **⋯** menu (**Open editor**; **Close editor** while open), or **⌘K** › **Editor: show/hide**. It sits after the agent's own tab and its canvas, before the shells; **⌘→** and **⌘←** step through them. The app remembers, for each agent, whether it's open.
 
@@ -26,8 +26,32 @@ The daemon keeps every path inside the project's folder: no absolute paths, no `
 
 These calls are yours only, from the app (or the control socket). Agents can't use them: they edit files in their sandbox as they always have.
 
+## Changes: git
+
+**Changes**, beside the folder at the top left, is the project's git: its changes, and what you'd do with them in a terminal.
+
+- **The branch**, at the top: click it to switch to another or make a new one from here. ↑ and ↓ count the commits to push and to pull. The buttons fetch, pull and push. A push asks first, saying where it goes.
+- **Commit:** stage what you want, write a message, and press **Commit** (⌘↵, Ctrl+Enter on Linux and Windows). **Amend** replaces the last commit instead.
+- **The files:** merge conflicts, then what's staged, then the changes that aren't. Each has buttons to stage (+), unstage (−), discard (↺, which asks first; an untracked file is deleted) and open it. A section's header does it for all of its files.
+- **A diff:** click a file to see its change side by side, before on the left and after on the right. **Open** opens the file to edit it.
+
+It shows what's in the project's folder: when the folder is inside a larger repo, only its own files are listed. It checks every 3 seconds while the editor is on screen.
+
+**While the agent works, Changes only shows.** Staging, committing, switching and syncing wait until the agent is idle (or stopped), since the agent's own git could be using the repo at the same moment. The pane says so. If another git is using the repo, Changes says that too. When a git that crashed left its lock behind, Changes offers to remove it, after a warning.
+
+**It's your git, run safely.** Git runs on the machine the project is on, with that machine's git, never in the agent's sandbox, so a project on another machine works the same way. An agent can write its project's `.git`, so nothing the repo's own config names runs from here: no hooks (pre-commit included), no filters it defines, no credential helper or ssh command of its own. What you set yourself, in your own git config, is used:
+
+- **Commits** carry your name and email, with your signing if you sign. With no name and email in your git config, Changes asks you to set them rather than commit in the repo's.
+- **Fetch, pull and push** use your git login on that machine: your credential helper, ssh keys and ssh command. When the repo's own config sets how git connects (a proxy, a rewritten URL, a credential helper), Changes doesn't sync it: do that in a terminal there.
+- **Git LFS** and other filters you've set up yourself work. A filter only the repo's config defines doesn't run, so Changes won't stage or restore the files it applies to.
+
+These calls are yours only, from the app. Agents use git in their sandbox as they always have.
+
+**Faster git for everyone.** A sandbox sees the folder's files with other owners than your Mac or Linux user, which made each side's git recheck every file after the other's. agentyard's git and every agent's compare only size and time now (`core.checkStat minimal`). Your own git in a project folder does the same if you run `git config --global core.checkStat minimal`.
+
 ## Not yet
 
 - Language servers: go-to-definition, hover, errors and warnings.
 - Creating, renaming and deleting files from the tree, and git status in it.
+- In Changes: history, stashes, tags, staging part of a file, and editing in the diff.
 - A prompt when you quit the app with unsaved files.
