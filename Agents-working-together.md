@@ -35,18 +35,24 @@ agentyard never types into an agent in the middle of something:
 | The receiving agent is | The task |
 |---|---|
 | stopped | starts it, with the task as its first prompt |
-| idle, and you aren't using its terminal | is typed in, once its input box is empty and it's been idle for 2 s |
+| idle, and you aren't using its terminal | is typed in, once it's been idle for 2 s and you haven't left anything unsent in it |
 | idle, and you're at its terminal | follows its `inbound` policy (below) |
 | working, or waiting on background tasks | waits for its next stable idle |
-| blocked (a permission prompt, a question, any dialog) | waits. **Nothing is ever typed into a dialog.** |
+| blocked (a permission prompt, a question, any dialog) | waits. **Nothing is typed into a dialog it reports.** |
 
 **`inbound`**, per agent (Settings › Agent › New tasks), decides what happens when you're at its terminal:
 
-| Policy | You're typing in it | Its terminal is open, the box empty | It isn't on screen |
+| Policy | You're typing in it | Its terminal is open, but you haven't typed for 5 s | It isn't on screen |
 |---|---|---|---|
 | **`auto`** (default) | Ask you | Send | Send |
 | `ask` | Ask you | Ask you | Send |
 | `queue` | Hold until you hand over | Hold | Send |
+
+**How agentyard knows.** Its state comes from the coding agent itself: its hooks, and the status it shows in its window title or with OSC 7501. agentyard never reads the screen: every coding agent draws its own, and redraws it between releases. Whether you're at a terminal comes from the app and `agentyard attach`, which tell agentyard when you type in an agent's own window (not its shells):
+
+- **You're typing** while you've typed in the last 5 seconds.
+- **Something's unsent** when your last keys ended with no Enter or Ctrl-C. A task waits until you send or clear it, or for 5 minutes after your last key. Keys you type while the agent is blocked answer its dialog, so they leave nothing unsent.
+- A coding agent that shows a screen without saying so in its status (a sign-in, a trust question, an update notice) reads as idle, and a task sent to it then is typed into that screen. agentyard sets each coding agent's login and trust up before it starts, so these are rare.
 
 A task that asks you shows in Messages. **Accept** (or `agentyard accept t-7`) hands it over now; **Later** (`agentyard defer t-7`) delivers it once you're away from the terminal.
 

@@ -34,7 +34,11 @@
 
 ## An agent is "blocked"
 
-A permission prompt, a question or a dialog is on its screen. agentyard never types into a dialog, so tasks for it wait. **⌘J** goes to it; answer it there.
+Its coding agent says it's waiting for you: a permission prompt, a question or a dialog. agentyard never types into one, so tasks for it wait. **⌘J** goes to it; answer it there.
+
+## An agent shows idle, but its window asks something
+
+agentyard takes an agent's state from the coding agent's own hooks and status, never from its screen. A coding agent that shows a screen without saying so (a sign-in, a trust question, an update notice) reads as idle, and a task sent to it then is typed into that screen. Answer the screen in its window, and send the task again if it went in there.
 
 ## gVisor doesn't start
 

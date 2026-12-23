@@ -110,7 +110,7 @@ The app installs only a `latest.json` signed by that key, and only an archive wh
 | `internal/daemon`, `internal/broker` | The daemon: drivers wired into the broker, which holds tasks, delivery, spawn and recovery, stops and persistence. `internal/broker/savedtabs.go` records an agent's tabs and reopens them |
 | `internal/driver/…` | The sandboxes (smolvm, gVisor, containers, the host) and Rex, with scripted fakes for tests. `internal/driver/rex/own.go` supervises agentyard's own Rex server, and `outage.go` holds the one shared wait while it's down |
 | `internal/rexhome` | Names agentyard's own Rex server: its address, folder, socket or pipe name, settings, and the `server.json` the daemon writes |
-| `internal/state`, `internal/screen` | An agent's state from hooks, Rex events and its screen |
+| `internal/state` | An agent's state from its hooks, its own status (OSC 7501 or its title), Rex events and your keys; never its screen |
 | `internal/harness`, `internal/layer`, `internal/template` | The harness adapters (Claude Code, agy, Codex, Copilot CLI, OpenCode, pi), the shared tool layers, and template builds |
 | `internal/creds`, `internal/swapproxy`, `internal/relay` | Logins: the host login's token, the credential swap, and the relay into sandboxes with no network |
 | `internal/link`, `internal/a2a`, `internal/control` | The links between machines over ssh, the A2A endpoint, and the control socket the CLI and app use |

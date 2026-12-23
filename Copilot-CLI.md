@@ -60,7 +60,7 @@ agentyard reads Copilot's state from its OSC 7501 status (the same protocol agy 
 - **blocked**: a permission dialog on screen (the `notification` hook with `permission_prompt`), or its status.
 - **idle**: the end of a turn (`agentStop`), or its status. An interrupt with Esc Esc fires no hook, so its status says idle.
 
-Tasks from peers are typed into Copilot's input box, as a bracketed paste followed by Enter, once the box is empty. In agentyard's terminal Copilot draws its box with half blocks; in other terminals, such as tmux, it draws it between two lines. agentyard reads both.
+Tasks from peers are typed into Copilot's input box, as a bracketed paste followed by Enter, once Copilot is idle and you haven't left anything unsent there.
 
 ## Windows
 
