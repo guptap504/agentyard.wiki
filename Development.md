@@ -80,11 +80,12 @@ Each harness adapter's `HostLogin.Find` reads the host's login through `harness.
 
 ### The app's Wails
 
-The app builds on a fork of Wails, `github.com/guptap504/wails`, branch `agentyard-every-frame`: v3.1.0 plus one commit. Released Wails serves the app's files on Windows by catching WebView2's `WebResourceRequested` event, registered with the deprecated `AddWebResourceRequestedFilter`, which raises it only for the main frame and its same-origin iframes. The canvas's frame is sandboxed to an opaque origin, so its page and scripts went to the network, and the canvas was blank. The commit registers the filter with `ICoreWebView2_22::AddWebResourceRequestedFilterWithRequestSourceKinds` (document requests from every frame) when the runtime has it (1.0.2365.46 on), else the old call.
+The app builds on a fork of Wails, `github.com/guptap504/wails`, branch `agentyard-v3.2.0`: Wails v3.2.0 plus one commit (v3.2.0 still registers the filter the old way). Released Wails serves the app's files on Windows by catching WebView2's `WebResourceRequested` event, registered with the deprecated `AddWebResourceRequestedFilter`, which raises it only for the main frame and its same-origin iframes. The canvas's frame is sandboxed to an opaque origin, so its page and scripts went to the network, and the canvas was blank. The commit registers the filter with `ICoreWebView2_22::AddWebResourceRequestedFilterWithRequestSourceKinds` (document requests from every frame) when the runtime has it (1.0.2365.46 on), else the old call.
 
 - `gui/go.mod` replaces Wails with the fork, and `gui/wails_test.go` (`TestWailsIsThePatchedFork`) fails if the replace is dropped.
 - The patch's tests are Windows-only, and CI's Windows job runs them.
-- To move to another Wails version, rebase that commit onto its tag, push, and point the replace at the new commit. Drop the fork when a Wails release has the fix.
+- To move to another Wails version, rebase that commit onto its tag as a branch `agentyard-<tag>`, push it, and point the replace at the new commit. Also move the version in the `wails3` installs (CI, the release workflow, the Makefile's `WAILS_VERSION`) and `@wailsio/runtime` in `gui/frontend/package.json`: `TestWailsCLIIsTheLibrarysVersion` fails until they all match `gui/go.mod`.
+- Drop the fork when a Wails release has the fix.
 
 `gui/frameguard.go` keeps the canvas's frame away from the app's bound methods. It lets a `/wails/` request through only with `x-wails-client-id` or `x-wails-stream-session`, which only the runtime sends. Wails adds `x-wails-window-id` and `x-wails-window-name` to every request a window makes, the frame's included, and outside server mode it reads a call from the query string, so an older guard that took any `x-wails-*` header let a no-cors GET from the frame call the Service. The guard's test sends Wails' own headers on every request.
 
