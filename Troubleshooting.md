@@ -80,6 +80,10 @@ Each start reads the shell's environment in the agent's folder (see [[Projects a
 
 Nerd Font icons (nvim's file icons, prompts, powerline) need a Nerd Font installed on your computer, such as Symbols Nerd Font Mono. The app serves it to the terminal itself.
 
+## Neovim says the terminal doesn't support kitty graphics
+
+snacks.nvim decides by the terminal's name, and an agent window's terminal (Rex) calls itself `rex`, which snacks doesn't know. Every window sets `SNACKS_KITTY=1`, snacks' own switch for that, so its images use the kitty graphics protocol, which the app's terminal and kitty (`agentyard attach`) draw. Set `SNACKS_KITTY` yourself to override it. Other image plugins that pick a backend from `KITTY_WINDOW_ID` or `TERM` see `TERM_PROGRAM=rex`: tell them to use kitty's protocol.
+
 ## `agentyard open` doesn't show the session
 
 `open` sets the session up and starts the agent, but no longer switches another app to it. Open the agent in the app, or run `agentyard attach <project>` in a terminal.
