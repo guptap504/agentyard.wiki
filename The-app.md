@@ -2,7 +2,7 @@ A tour of the desktop app. On Linux and Windows, read **Ctrl+Shift** wherever th
 
 ## The layout
 
-- **The sidebar** lists every agent, grouped by machine, with its state (idle, working, blocked, stopped…). **⌘B** hides or shows it. **+** adds a project; the icon next to it adds an orchestrator. At the bottom: **Add a machine…** and the daemon's status, whose menu has **Check for updates** and **Stop agentyard…**. The first start's setup shows its steps there, with a progress bar for each download.
+- **The sidebar** lists every agent, grouped by machine, with its state (idle, working, blocked, stopped…). **⌘B** hides or shows it. **+** adds a project; the icon next to it adds an orchestrator. At the bottom: **Add a machine…** and the daemon's status, whose menu has **Appearance**, **Check for updates** and **Stop agentyard…**. The first start's setup shows its steps there, with a progress bar for each download.
 - **The top bar** has five buttons at the right, one per page: **Agents**, **Messages**, **Activity**, **Peers** and **Machines**.
 - **An agent's page** is its terminals, as tabs.
 
@@ -101,6 +101,12 @@ It then stops the agents, the daemon and agentyard's own Rex server, showing eac
 - **Advanced:** CPUs and memory, the toolchains and tool layers, and the template's setup commands.
 
 Saving never restarts an agent. [[Projects and agents]] explains which changes need a restart, and the rare ones that replace the VM.
+
+## Light and dark
+
+The app follows your computer's light or dark appearance, and switches when it does. To choose one, open **Appearance** in the daemon status menu at the bottom of the sidebar, or ⌘K › **Theme: system**, **Theme: light** or **Theme: dark**. The choice is kept on this computer.
+
+Terminals, the editor, the canvas and the window follow the theme, including terminals already open. Programs that ask the terminal for its colors, such as bat, delta and neovim, get the new ones too. If an agent's program draws dark bars that look wrong on light, **Dark terminal in light mode** (in the same menu, or ⌘K) keeps terminals dark.
 
 ## Keyboard shortcuts (⌘/)
 

@@ -71,6 +71,8 @@ Claude Code's conversation lives in the agent's state folder (`~/.agentyard/stat
 
 Claude runs on Linux in the project's sandbox, so the other tabs of its session do too: `agentyard shell <project>`, ⌘T in the app, the spec's `windows:`, and a plain tab someone opens in the session with a Rex client (agentyard swaps it for a sandbox shell before you type). That way a shell you open sees exactly what the agent sees.
 
+Each of these is a login shell: the sandbox user's own shell (its passwd entry, not always bash), with its startup files read, so PATH, nvm, pyenv and the like are set as in a terminal there. A command given to a tab (`agentyard shell <project> -- cmd`, `windows:`, or an agent's `agentyard_open_tab`) runs inside that login shell, after the tab prints it. On a Mac or Linux host without a sandbox it's your own login shell. On Windows a command gets your account's environment as it is.
+
 When you want a shell on your own computer instead:
 
 - `agentyard shell <project> --host`: a shell in the project folder on your computer;
@@ -104,7 +106,7 @@ Every agent's harness gets tools for its own agent, beside the `a2a_*` ones:
 
 - `agentyard_restart`: restart itself, for example to pick up a changed setting or MCP server. The harness starts again with `--continue`, so its conversation carries on.
 - `agentyard_stop`: stop itself. Its current task goes back to whoever sent it.
-- `agentyard_open_tab`: open a tab in its session, running a command or a shell. It runs in the same sandbox and folder as the agent, so a dev server, a watcher or a long build keeps going beside it. You see the tab in the app.
+- `agentyard_open_tab`: open a tab in its session, running a command or a shell. It runs in the same sandbox and folder as the agent, so a dev server, a watcher or a long build keeps going beside it. You see the tab in the app. The tab first prints the command it runs (`$ npm run dev`), so you can tell what it is. Its output stays readable after the command ends, until the agent closes the tab. The agent is asked to watch the tab in the background, where its harness can, so it sees errors and the end without being told.
 - `agentyard_read_tab`: list its tabs and read one's output as text. `scroll` reads further back.
 - `agentyard_close_tab`: close a tab it opened. Its own tab and the tabs you opened are yours to close.
 
