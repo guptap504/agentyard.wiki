@@ -4,7 +4,7 @@ Download the app from the [latest release](https://github.com/guptap504/agentyar
 |---|---|---|
 | macOS, Apple silicon | `agentyard-darwin-arm64.dmg` | Open it and drag agentyard to Applications. It isn't notarized yet: the first time, right-click the app and choose **Open**. |
 | macOS, Intel | `agentyard-darwin-amd64.dmg` | The app runs, but microVMs need Apple silicon. Agents use a dev container or no isolation instead. |
-| Linux, x86-64 | `agentyard-linux-amd64.AppImage` | Make it executable and run it. It uses the system's GTK 4 and WebKitGTK 6 (`libgtk-4-1` and `libwebkitgtk-6.0-4` on Ubuntu 24.04 and later) and says what to install when they're missing. It copies the app to `~/.local/share/agentyard/app` and runs it from there. |
+| Linux, x86-64 | `agentyard-linux-amd64.AppImage` | Make it executable and run it. It uses the system's GTK 4 and WebKitGTK 6 (`libgtk-4-1` and `libwebkitgtk-6.0-4` on Ubuntu 24.04 and later) and says what to install when they're missing. It copies the app to `~/.local/share/agentyard/app` and runs it from there, and adds agentyard to your app menu and app search (`~/.local/share/applications/agentyard.desktop`, with its icons in `~/.local/share/icons/hicolor`). After that you can delete the AppImage: the menu entry starts the copy, which updates itself. |
 | Linux, arm64 | `agentyard-linux-arm64.AppImage` | The same. |
 | Windows, x86-64 | `agentyard-windows-amd64-setup.exe` | Installs for you only, with no admin, and puts the `agentyard` command on your PATH if you tick it. Windows may warn that the app isn't signed. |
 
@@ -96,7 +96,7 @@ A build made this way doesn't update itself.
 1. In a terminal, `agentyard down` (or **Stop agentyard…** in the app) stops every agent, the daemon and agentyard's Rex server.
 2. For each project, `agentyard remove <project> --purge` deletes its VM and its state (logins, conversation history).
 3. `agentyard clean --yes --seeds` removes the templates and caches nothing uses any more.
-4. Delete the app, and `~/.agentyard`. If you ran `agentyard service install`, run `agentyard service uninstall` first.
+4. Delete the app, and `~/.agentyard`. If you ran `agentyard service install`, run `agentyard service uninstall` first. On Linux, the app is `~/.local/share/agentyard/app`, plus its menu entry `~/.local/share/applications/agentyard.desktop` and its icons, `~/.local/share/icons/hicolor/*/apps/agentyard.png`.
 
 On Windows, uninstall agentyard from Settings › Apps. The uninstaller stops agentyard first, as `agentyard down` does: it lists the agents that run and asks, then stops them, the daemon and agentyard's Rex server, and ends what's left of agentyard's own programs from that install. It never stops a Rex server agentyard didn't start. Its option **Also remove agentyard's data** (unticked by default) also deletes the agentyard home, `%USERPROFILE%\.agentyard` (agents' state, the logins it stored, and settings), once agentyard's programs have exited, and the coding agents agentyard installed for agents with no sandbox, `%USERPROFILE%\.local\share\agentyard`. It removes only a folder that really is an agentyard home. A coding agent you installed yourself (your own `claude`, say) stays. Installing a new version over an old one stops agentyard the same way.
 

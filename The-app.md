@@ -108,6 +108,8 @@ The app follows your computer's light or dark appearance, and switches when it d
 
 Terminals, the editor, the canvas and the window follow the theme, including terminals already open. Programs that ask the terminal for its colors, such as bat, delta and neovim, get the new ones too. If an agent's program draws dark bars that look wrong on light, **Dark terminal in light mode** (in the same menu, or ⌘K) keeps terminals dark.
 
+On macOS the sidebar is frosted, like a native app's sidebar, in light or dark to match.
+
 ## Keyboard shortcuts (⌘/)
 
 ![The shortcuts sheet](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/shortcuts.webp)
