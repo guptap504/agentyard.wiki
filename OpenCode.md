@@ -1,4 +1,4 @@
-An agent can run [OpenCode](https://opencode.ai) instead of Claude Code: `harness: opencode` in mesh.yaml, or in the project's own `agentyard.yaml`. agentyard runs OpenCode 2.6.6 in every isolation (a microVM, gVisor, a dev container, or none) on macOS, Linux and Windows.
+An agent can run [OpenCode](https://opencode.ai) instead of Claude Code: `harness: opencode` in mesh.yaml, or in the project's own `.agentyard.yaml`. agentyard runs OpenCode 2.6.6 in every isolation (a microVM, gVisor, a dev container, or none) on macOS, Linux and Windows.
 
 ```yaml
 projects:
@@ -11,7 +11,7 @@ The model comes from mesh.yaml (or the app's settings), as `provider/model`. A m
 
 The agent never holds a real key or token. It gets a placeholder, and agentyard swaps the real one in on requests to that provider's API hosts only. The swap is done by smolvm in a microVM, and by agentyard's swap proxy everywhere else.
 
-- **Reuse** (the default): whatever login your own OpenCode has on this machine for the agent's model's provider: an API key, or a sign-in. With no model, the first login agentyard can reuse. It never reads another harness's login (not Claude Code's for Anthropic, not Codex's for OpenAI).
+- **Reuse** (the default): whatever login your own OpenCode has on this machine for the agent's model's provider: an API key, or a sign-in. With no model, the first login agentyard can reuse; with no login either, OpenCode's [free models](#free-models). It never reads another harness's login (not Claude Code's for Anthropic, not Codex's for OpenAI).
   - **Sign-ins:** ChatGPT, GitHub Copilot, OpenCode Zen, xAI and a Google AI plan.
   - **API keys:** Anthropic, OpenAI, Google, OpenRouter, Groq, Mistral, DeepSeek, Together, Fireworks, Cerebras, Moonshot, Cohere, DeepInfra, xAI and Zen.
   - agentyard copies the access token or key only. The refresh token never leaves your OpenCode.
@@ -20,6 +20,18 @@ The agent never holds a real key or token. It gets a placeholder, and agentyard 
   - The agent's start says which login it reuses, and so does `agentyard status`, for example `reusing the host OpenCode's ChatGPT sign-in (you@example.com)`. They name the provider and the kind of login, never the secret.
 - **API key**: `auth: { opencode: { api_key: keychain:anthropic-key } }` (also `env:` and `file:`). This overrides the reused login.
 - **Login**: set `auth: { opencode: { mode: login } }` and sign in once inside the agent's own window (`/connect`). This is what agents use for a provider agentyard doesn't know. agentyard opens only that provider's sign-in and API hosts.
+
+### Free models
+
+OpenCode has models that are free to use (`opencode/…`, those with no price). An agent can use them with no login: with no OpenCode login on the machine, an agent with no model set, or one of OpenCode's own, starts without asking you to sign in.
+
+- **They reach OpenCode signed out.** agentyard sends no login with them, not even a placeholder, also when your OpenCode is signed in. They go straight to `opencode.ai` over an encrypted connection that agentyard doesn't open.
+- **OpenCode limits them by your public internet address.** So one allowance is shared by all your agents on that connection, your own OpenCode, and anybody else behind the same address. Signing in makes no difference to it. When it's used up, OpenCode says **Free usage limit reached**; wait, or use a model with a login.
+- agentyard doesn't decide which models are free or how much you get. That's OpenCode's, and can change.
+
+Not proven yet: an answer from a free model inside a microVM. The request leaves as it should, but the limit was already reached when it was tried.
+
+A paid OpenCode Zen model uses your login, as above. When it's signed in, OpenCode names each session with one of its small paid models, which counts on your account.
 
 ### Where your OpenCode keeps logins
 
@@ -46,12 +58,12 @@ If a provider refuses the reused login (a 401), that turn fails, and agentyard s
 
 ## What's reused, and what isn't
 
-Each agent has its own OpenCode config, data and state, in `<state>/opencode` (in `/state/opencode` in a sandbox). It always starts with `--standalone` and one fixed session, `ses_agentyard`, so it never joins your own OpenCode server, sessions or settings. Restarting the agent resumes that session.
+Each agent has its own OpenCode config, data and state, in `<state>/opencode` (in `/state/opencode` in a sandbox). It always starts with `--standalone`, so it never joins your own OpenCode server, sessions or settings. Restarting the agent continues its last session (`--continue`). A new `model` in its settings applies to that session too.
 
 agentyard writes four files into the agent's config dir:
 
 - **`opencode.json`**: agentyard sets only its own keys and keeps everything else. It turns off updates, sharing and web search, adds the MCP servers (agentyard's, and the spec's, with code mode off), adds the permission rules (see below), and turns off the claude-agent provider.
-- **`plugins/agentyard.js`**: signs OpenCode in with the reused login at its start, reports OpenCode's events to agentyard (that's how agentyard knows whether the agent is working, blocked or idle), and puts the agent's brief (who it is, its peers) into the session's instructions.
+- **`plugins/agentyard.js`**: signs OpenCode in with the reused login at its start, sends the free models' requests signed out, reports OpenCode's events to agentyard (that's how agentyard knows whether the agent is working, blocked or idle), and puts the agent's brief (who it is, its peers) into the session's instructions.
 - **`agentyard-login.json`**: the login the plugin signs in with: the placeholder, never a secret. It's rewritten at every start, and removed when the agent reuses nothing.
 - **`AGENTS.md`**: the spec's `instructions`. The repo's own `AGENTS.md` is still read.
 
