@@ -11,9 +11,9 @@ On Linux and Windows, read **Ctrl+Shift** wherever this page says **⌘**.
 - The agent's drawing shows up as it writes, its first diagram fitted to the view. Your edits are saved as you make them (within half a second), and the agent sees them the next time it reads the canvas.
 - You and the agent can change the canvas at the same time. Changes merge shape by shape: the agent changing one box never undoes your edit to another. When you both change the same shape at once, the later change wins.
 - Each write is an Activity entry: "drew 7 shapes and 6 arrows on its canvas". Canvas writes never notify you.
-- A link on a shape opens in your browser, but only after the app shows you the whole address and you say **Open in browser**.
+- An `http` or `https` link on a shape opens in your browser, but only after you click it, the app shows you the whole address, and you say **Open in browser**. Mail links aren't opened.
 - It follows the app's theme.
-- On Windows it needs the WebView2 Runtime 1.0.2365.46 or later, which usually updates itself (see [[Troubleshooting|Troubleshooting#the-canvas-is-blank-on-windows]]).
+- It's the only part of the app that needs a web view: WebKitGTK 6.0 on Linux, Microsoft's WebView2 Runtime on Windows. Without it, the tab says what to install (see [[Install|Install#what-it-needs]]).
 
 ## The tools
 
@@ -63,10 +63,10 @@ Limits: 5,000 shapes and 8 MB a canvas, 4,000 characters of text a shape, 64 KB 
 
 An agent writes what the canvas shows, so the canvas is treated as untrusted content.
 
-- **Excalidraw runs in a sandboxed frame** (`sandbox="allow-scripts"`, without `allow-same-origin`): its own page and bundle, with an opaque origin. It can't read the app's page, storage or cookies, open windows or navigate the app. It doesn't load the app's backend runtime, and a guard in front of the app's asset server refuses its requests to the runtime's endpoints (Wails takes any request there outside its server mode): every request from the frame's origin, every request without a header only the runtime itself sends (`x-wails-client-id`, `x-wails-stream-session`), and the preflight that adding such a header would need. Wails adds its window headers (`x-wails-window-id`, `x-wails-window-name`) to every request a window makes, the frame's too, so the guard doesn't count those.
-- **It says six things, and only to the app**: the scene, a save, the theme, a link, an app shortcut, ready. The app checks each message's source and shape before acting.
+- **Excalidraw runs in a web view of its own**, apart from the app's interface, which isn't a web page. The view is made when you open the tab and ended when you close it. It can load only the page that comes with the app: no other address, no scripts from elsewhere. It keeps no cookies or storage, gets no permissions (camera, clipboard reading, files), can't download anything or open windows, and can't call the app's code.
+- **It can ask the app for four things**, all about its own agent: load the drawing, save it, open a link, and say that everything is saved. The app checks each one.
 - **What the daemon keeps out of a canvas**: embedded web pages and iframes (turned into plain rectangles), links other than http, https and mailto, images other than PNG, JPEG, WebP and GIF, oversized shapes and images. An agent's write with such a link or colour is refused; a canvas file that has them anyway (written by hand, or by an older version) has them dropped when it's read, and the app says what above the canvas.
-- **Links** open in your browser, never in the app, after you've seen and confirmed the whole address.
+- **Links** open in your browser, never in the app, after you've seen and confirmed the whole address in a dialog of the system's, which the page can't draw over.
 - **Offline.** Excalidraw's fonts come with the app, and its fallback to a CDN for fonts is taken out when the app is built. The CJK font (Xiaolai, 12 MB) isn't bundled: Chinese, Japanese and Korean text is drawn in a system font.
 - An agent's canvas is its own: agents can't read or write each other's, and workers (an orchestrator's short-lived helpers) have none.
 
