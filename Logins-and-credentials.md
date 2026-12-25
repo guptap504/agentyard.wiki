@@ -1,5 +1,34 @@
 Agents use the logins you already have. You don't create keys or tokens for them: if you can run a harness on the machine, its agent can too, with nothing to set up. **A sandboxed agent never holds your credential.**
 
+## When there's no login
+
+Before an agent starts, agentyard looks for the login its harness would use on that machine. This is the same at every isolation level (a microVM, gVisor, a dev container or none), and for agents on other machines. If there's none, or it has expired, was refused, or is of a kind agentyard can't reuse, the start waits and says so, with every place it looked in. You choose:
+
+- **Sign in on this machine.** The harness's own sign-in runs in a terminal in the app, as you: the same as running `claude auth login`, `codex login` and so on yourself. Every agent that reuses the login gets it.
+- **Copy the command** and run it in a terminal of yours. The dialog goes on by itself once the login is there.
+- **Sign in for this agent only.** The agent starts, and you sign in in its own window. The login stays in that agent's state and no other agent gets it. `mode: login` goes in its entry in `mesh.yaml`. This isn't possible for Claude Code yet; the dialog says why.
+- **Look again**, if you've just signed in or set a key, or **Cancel**.
+
+**The agents that wait start by themselves** once a login is there, however it got there. For an agent on another machine, the sign-in runs on that machine.
+
+On the command line, `agentyard up`, `open` and `restart` ask the same on a terminal (`here`, `agent` or `cancel`). In a script they print the places and the exact command.
+
+agentyard doesn't read, log or keep what the sign-in shows on its screen; it only looks at the harness's login again. No agent can start one.
+
+OpenCode's free models need no login, so an OpenCode agent on them starts without a question (see [[OpenCode|OpenCode#free-models]]).
+
+Not tried live yet: signing in on another machine or on Windows through agentyard, and signing in for one agent inside a sandbox.
+
+## What stays on your machine
+
+- **The real token or key never enters a sandbox.** The agent has a placeholder; the real one is put in outside the sandbox, on requests to that provider only. `agentyard spec`, `status`, Activity and the logs name a login's kind and source, never its value.
+- **Refresh tokens stay with the harness that owns them.** agentyard doesn't copy, use or send one.
+- **Your keys aren't copied to other machines.** The one exception you can turn on lends another machine short-lived Claude tokens (see [below](#agents-on-other-machines)).
+- **In `mesh.yaml` a key is only a reference** (`keychain:…`, `env:…`, `file:…`).
+- **SSH keys** stay in your SSH agent (see [below](#ssh-keys-for-git-over-ssh)).
+
+An agent without isolation runs as you, so it can read what you can. The placeholder doesn't change that.
+
 ## The default: reuse any login the harness has
 
 With `auth: {}` (the default), an agent reuses whatever login its harness has on the machine it runs on: a sign-in or an API key, for any provider that harness supports, found where the harness itself keeps it. agentyard keeps a host-only copy of the current access token or key fresh, and:
@@ -39,7 +68,7 @@ agentyard reads each harness's logins on the host side only, where that harness 
 | OpenCode | `opencode.db` (2.x) or `auth.json` (1.x) in `~/.local/share/opencode` | the same | the same, under `%USERPROFILE%` |
 | pi | `~/.pi/agent/auth.json` (`$PI_CODING_AGENT_DIR`): a key itself, `$VAR`, or `!command` | the same | the same |
 
-A harness's own variables that move its files (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `COPILOT_HOME`, `XDG_DATA_HOME`, `PI_CODING_AGENT_DIR`) are followed. Keys in the environment are read from your **login shell** on macOS and Linux (at most once a minute), and on Windows from the daemon's environment, which has your user variables. Claude Code's also come from the `env` blocks of its settings and managed settings. The Keychain is read with `security`, the Secret Service with `secret-tool`, and the Credential Manager with Windows' own API.
+A harness's own variables that move its files (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `COPILOT_HOME`, `XDG_DATA_HOME`, `PI_CODING_AGENT_DIR`) are followed. Keys in the environment are read from your **login shell** on macOS and Linux (at most once a minute), and on Windows as Windows stores them for new programs: your user variables, then the machine's (one you set with `setx` counts at once). Claude Code's also come from the `env` blocks of its settings and managed settings. The Keychain is read with `security`, the Secret Service with `secret-tool`, and the Credential Manager with Windows' own API.
 
 ### Renewal
 
@@ -99,7 +128,8 @@ When that machine has no Claude login, it can **borrow short-lived tokens of thi
 - never the refresh token, which stays here;
 - only while this machine is linked to it, and only for machines you've turned it on for; each answer is logged, without the token;
 - the agent there never holds the token either: it's swapped in on the way out, as above;
-- anyone with root on that machine could read the token until it expires (within hours).
+- anyone with root on that machine could read the token until it expires (within hours);
+- turning it off stops new tokens; one already there works until it expires.
 
 One agent can ask for it too: `auth: { claude: { mode: forward } }`.
 
@@ -107,8 +137,8 @@ One agent can ask for it too: `auth: { claude: { mode: forward } }`.
 
 | `auth: { <harness>: { … } }` | Means |
 |---|---|
-| (unset) | Reuse this machine's login of that harness. For agy, Codex, Copilot CLI and pi, when the host has no fresh login at an agent's first start, the agent signs in itself instead (as `mode: login`), and keeps that choice |
-| `mode: reuse` | Reuse, said explicitly, with no fallback: a sandboxed agent with no login to reuse doesn't start, and says why |
+| (unset) | Reuse this machine's login of that harness. With none, the start [asks you](#when-theres-no-login). An agent that has signed in in its own window (agy, Codex, Copilot CLI, pi) keeps that login |
+| `mode: reuse` | Reuse, said explicitly: always the machine's login, also when the agent has one of its own |
 | `api_key: <ref>` | An API key from `keychain:…`, `env:…` or `file:…`. It wins over any reused login |
 | `mode: forward` | Claude Code only: short-lived tokens of the login on the machine that links to this one |
 | `mode: login` | You log in once in the agent's terminal. That's a separate login of its own, kept in the agent's state, which never touches this machine's (not in dev containers) |
@@ -140,4 +170,4 @@ With no isolation, an agent uses your SSH keys and settings directly, so there's
 
 ## The first start on a new machine
 
-Claude Code may stop at its own first-run screens (the theme, a login prompt) the first time it runs on a machine. Answer them once in the agent's terminal; its state keeps the answers.
+Claude Code may stop at its own first-run screen (the theme) the first time it runs on a machine. Answer it once in the agent's terminal; its state keeps the answer.
