@@ -13,7 +13,7 @@ An **agent** is a coding agent (Claude Code, or agy) bound to one project folder
 
 A project doesn't need an `.agentyard.yaml`: adding it writes what agentyard detects into your `mesh.yaml` entry. A mesh entry can override any key of the repo's spec.
 
-**A repo can never grant itself access.** It can't set `peers`, `auth`, `reads`, `isolation` or your policy keys, so cloning a repo with a hostile `.agentyard.yaml` can't link it to your other agents or lower its sandbox. When you add a project, agentyard prints the hosts and MCP servers the repo asks for.
+**A repo can never grant itself access.** It can't set `peers`, `auth`, `reads`, `isolation` or your policy keys, so cloning a repo with a hostile `.agentyard.yaml` can't link it to your other agents or lower its sandbox. What it does ask for, such as hosts, MCP servers or setup commands, applies only once you've said yes to it, when you add the project or at a start (see [[What an agent can change]]).
 
 `agentyard spec <project>` shows the resolved settings, with where each value came from. [[Configuration]] lists every key.
 
@@ -27,7 +27,7 @@ A project doesn't need an `.agentyard.yaml`: adding it writes what agentyard det
 
 A new agent starts as soon as you add it in the app.
 
-**agentyard never stops an agent on its own.** Only you do: Stop in the app, `agentyard stop`, `agentyard down`, closing the agent's own window, or `/exit` in it. Stopping or restarting the daemon leaves every agent running; the next daemon adopts them. The one exception is opt-in: `idle_timeout: 30m` stops an agent that agentyard started for a message and that you never touched, once it's been idle that long.
+**agentyard never stops an agent on its own.** Only you do: Stop in the app, `agentyard stop`, `agentyard down`, closing the agent's own window, or `/exit` in it. Stopping or restarting the daemon leaves every agent running; the next daemon adopts them. `agentyard down` also stays in force: nothing starts agentyard again until you do. The one exception to agents running on is opt-in: `idle_timeout: 30m` stops an agent that agentyard started for a message and that you never touched, once it's been idle that long.
 
 A stop fails the agent's in-flight tasks back to their senders, as "stopped by user".
 

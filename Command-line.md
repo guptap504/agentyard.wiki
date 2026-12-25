@@ -24,10 +24,10 @@ agentyard attach frontend                        # the agent's window in this te
 
 | Command | Does |
 |---|---|
-| `up [projects…]` | Start the resident agents, or the named ones, step by step |
+| `up [projects…]` | Start the resident agents, or the named ones, step by step. On a terminal it asks first when an agent has no login, or its `.agentyard.yaml` asks for something you haven't allowed (`open` and `restart` too); in a script it says so and doesn't ask |
 | `stop <project>` | Stop one agent; its in-flight tasks fail back as stopped by user |
 | `restart <project>` | Restart one agent to pick up settings; it carries on with its conversation |
-| `down` | Stop every agent on this machine with its VM or sandbox, then the daemon, then agentyard's own Rex server (the only bulk stop). Its sessions are saved, and each agent's tabs come back at its next start. It never stops a Rex server agentyard didn't start, and agents on other machines keep running. The app's **Stop agentyard…** does the same |
+| `down` | Stop every agent on this machine with its VM or sandbox, then the daemon, then agentyard's own Rex server (the only bulk stop). Its sessions are saved, and each agent's tabs come back at its next start. It never stops a Rex server agentyard didn't start, and agents on other machines keep running. It stays stopped: neither an open app nor another machine's link starts it again, only you do (`up`, `open`, or **Start agentyard** in the app). The app's **Stop agentyard…** does the same |
 | `discard <project>#<task>` | Remove an ephemeral worker now |
 | `peer <a> <b> [--one-way]`, `unpeer …` | Link or unlink two agents |
 | `spec <project> [--json]` | The resolved settings, where each came from, the template hash and the start plan |
@@ -84,6 +84,7 @@ In a pipe the output is as before; with `--json` each tick also has `bytes` (`do
 |---|---|
 | `accept <task>`, `defer <task>` | Hand a held task to its agent now, or once you're away from its terminal |
 | `approve <task>`, `deny <task>` | Let a task through to an `approval_required` agent, or refuse it |
+| `approve <project>` | Show what the project's `.agentyard.yaml` asks for beyond what you've allowed, and allow it or not. It needs a terminal, and applies from the agent's next start (see [[What an agent can change]]) |
 | `rollback <agent> <task> [--yes]` | Show what undoing a task would remove; `--yes` restores the checkpoint |
 | `git review <project>`, `git accept <project>` | What the agent changed in `.git` that could run a command on your computer; accept it |
 | `pause [trace]`, `resume [trace]` | Hold all delivery, or one trace's (agents keep running) |
@@ -126,7 +127,7 @@ It only writes for the agents it finds; `--to` names them. `--project DIR` write
 | Command | Does |
 |---|---|
 | `host add <name> <ssh-target>` | Set up another machine over ssh, as you |
-| `host forward <name> on\|off` | Lend that machine short-lived tokens of this machine's Claude login |
+| `host forward <name> on\|off` | Lend that machine short-lived tokens of this machine's Claude login. After `off`, one already there works until it expires |
 
 ## Environment
 

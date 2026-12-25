@@ -7,7 +7,7 @@ agentyard reads two files. The app edits them for you, keeping your comments and
 
 ## How values combine
 
-From weakest to strongest: `defaults:` in mesh.yaml, then the repo's `.agentyard.yaml`, then the project's own entry in mesh.yaml. A stronger value replaces a weaker one, except for `egress`, `ports`, `mcp` and `init`, which **add up** across the three. A mesh entry can drop hosts a repo asked for with `egress_remove: [...]`.
+From weakest to strongest: `defaults:` in mesh.yaml, then the repo's `.agentyard.yaml`, then the project's own entry in mesh.yaml. A stronger value replaces a weaker one, except for `egress`, `ports`, `mcp` and `init`, which **add up** across the three. A mesh entry can drop hosts that your defaults or the repo ask for with `egress_remove: [...]`.
 
 Some keys are **mesh.yaml only**, so a cloned repo can't grant itself anything: `peers`, `reads`, `mounts`, `ssh`, `auth`, `isolation`, `lifecycle`, `ephemeral`, `inbound`, `idle_timeout`, `approval_required`, `rex` and `tabs`.
 
@@ -62,7 +62,7 @@ Any key from the repo spec below (written flat, without its section), plus:
 | `approval_required` | `true`, `false` | Every task to it waits for your approval |
 | `idle_timeout` | `off` (default), a duration such as `30m` | Stop it after that long idle, only if agentyard started it for a task and you never touched it |
 | `auth` | `{ <harness>: { api_key: … } }` or `{ <harness>: { mode: … } }` | How it logs in. Unset: it reuses any login its harness has on the machine (see [[Logins and credentials]]) |
-| `egress_remove` | hosts | Hosts to take off the allowlist the repo asked for |
+| `egress_remove` | hosts | Hosts to take off the allowlist that your defaults and the repo add up to. It can't take away what the agent needs to work: a host its coding agent itself needs, or a server its SSH keys are for. `agentyard spec` and the start warn when an entry has no effect, and say why |
 | `tabs` | `vm` (default), `host` | Whether a plain tab someone opens in the session with a Rex client becomes a sandbox shell |
 | `rex` | `host` (default), `vm` | `vm`: the project's whole Rex session runs inside its VM |
 
@@ -86,6 +86,8 @@ Each entry takes `coordinates:` (the projects it plans across) and any agent key
 `agent: [agents it may send tasks to]`. Both directions need listing for a two-way link; `agentyard peer` and the app write both. Use `name@host` for agents on other machines.
 
 ## .agentyard.yaml (the repo's spec)
+
+What widens the agent (another harness, looser permissions, MCP servers, hosts, ports, setup commands, tools, an image, more CPUs or memory) applies only once you've allowed it: the app and the command line ask at a start, and `agentyard approve <project>` shows it. See [[What an agent can change]].
 
 ```yaml
 agent:
