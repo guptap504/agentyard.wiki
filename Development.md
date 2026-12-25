@@ -2,15 +2,17 @@ Building agentyard from source, testing it, and releasing it. The design, and th
 
 ## Build
 
-Go 1.27, and Node for the app.
+Go 1.27, and Node for the app's canvas.
 
 ```sh
 make                 # bin/agentyard (this machine) and the Linux build that runs inside VMs
 make linux           # bin/linux-{arm64,amd64}/agentyard, which Add a machine copies to Linux machines
-make gui             # the app: bin/agentyard.app on macOS, bin/agentyard-gui elsewhere
+make desktop         # the app: bin/agentyard-desktop
+make desktop-run     # the app on a mesh of its own, in ~/.cache/agentyard-desktop-dev
+make desktop-down    # stops that mesh's daemon and agents
 ```
 
-The app (`gui/`) is its own Go module, so cgo and Wails stay out of the command line. A development build doesn't update itself. See `gui/README.md`.
+The app (`desktop/`) is its own Go module, so MyGo stays out of the command line. It uses no cgo, so it builds for every platform from any of them. A development build doesn't update itself. See `desktop/README.md`, and `desktop/ui/GUIDE.md` for writing UI. The old app (`gui/`, on Wails) is still in the repository until the new one has replaced it everywhere; `make gui` builds it.
 
 To try a build without touching your own setup, give it a home of its own: `AGENTYARD_HOME` replaces `~/.agentyard` (`mesh.yaml`, templates, state, sockets, logs), and a home of its own runs a Rex server of its own, under `$AGENTYARD_HOME/rex`. `AGENTYARD_REX_SERVER` (or `-S`) names another Rex server, for tests.
 
@@ -28,6 +30,8 @@ go vet ./... && go test -race ./...
 go test ./internal/cli -update      # rewrite the golden files after an intended output change
 AGENTYARD_IT=1 AGENTYARD_CLAUDE_TOKEN_FILE=… go test -count=1 -run IT ./...   # real smolvm, throwaway Rex servers, real Claude
 ```
+
+`make desktop-check` vets, tests and builds the app, and `make canvas-check` runs the canvas in this system's web view. The app's tests run it whole, without a screen, on a fake daemon; `desktop/uitest/monkey` presses everything at random to break it.
 
 CI runs the unit tests on macOS, Linux and Windows. The integration tests never touch your own Rex server or `~/.claude`, and never read the Keychain: they need `AGENTYARD_CLAUDE_TOKEN_FILE`, a file holding an access token. The guest test builds its VM template first with `internal/guest/testdata/vm/build-template.sh`.
 
@@ -76,29 +80,30 @@ Real numbers come from the download's Content-Length (smolvm, Rex, gVisor, the d
 
 ### Host logins
 
-Each harness adapter's `HostLogin.Find` reads the host's login through `harness.HostEnv` (`internal/creds/hostenv.go`): files, the OS credential store (`security` on macOS, `secret-tool` on Linux, `CredReadW` on Windows), the user's login-shell environment (cached a minute; the daemon's own environment on Windows), and the harness's helper commands. Find follows the harness's own order and says what it found (`LoginMeta.Kind`, `From`), never a value. No adapter reads another harness's files. Not yet checked live on Windows: the Credential Manager blobs and target names per harness, `cmd /c` helpers, and Claude Code's managed-settings path.
+Each harness adapter's `HostLogin.Find` reads the host's login through `harness.HostEnv` (`internal/creds/hostenv.go`): files, the OS credential store (`security` on macOS, `secret-tool` on Linux, `CredReadW` on Windows), the user's login-shell environment (read anew at a start; on Windows, the variables as Windows stores them for new programs), and the harness's helper commands. Find follows the harness's own order and says what it found (`LoginMeta.Kind`, `From`), never a value. No adapter reads another harness's files. Not yet checked live on Windows: the Credential Manager blobs and target names per harness, `cmd /c` helpers, and Claude Code's managed-settings path.
 
-### The app's Wails
+### The app's MyGo
 
-The app builds on a fork of Wails, `github.com/guptap504/wails`, branch `agentyard-v3.2.0`: Wails v3.2.0 plus one commit (v3.2.0 still registers the filter the old way). Released Wails serves the app's files on Windows by catching WebView2's `WebResourceRequested` event, registered with the deprecated `AddWebResourceRequestedFilter`, which raises it only for the main frame and its same-origin iframes. The canvas's frame is sandboxed to an opaque origin, so its page and scripts went to the network, and the canvas was blank. The commit registers the filter with `ICoreWebView2_22::AddWebResourceRequestedFilterWithRequestSourceKinds` (document requests from every frame) when the runtime has it (1.0.2365.46 on), else the old call.
+The app is on [MyGo](https://github.com/egoist/mygo), v1.0.0-beta.15, kept in `desktop/third_party/mygo` with our patches. `PATCHES.md` there lists each one, why it's there, and when it can go. `import.sh` brings in a new version.
 
-- `gui/go.mod` replaces Wails with the fork, and `gui/wails_test.go` (`TestWailsIsThePatchedFork`) fails if the replace is dropped.
-- The patch's tests are Windows-only, and CI's Windows job runs them.
-- To move to another Wails version, rebase that commit onto its tag as a branch `agentyard-<tag>`, push it, and point the replace at the new commit. Also move the version in the `wails3` installs (CI, the release workflow, the Makefile's `WAILS_VERSION`) and `@wailsio/runtime` in `gui/frontend/package.json`: `TestWailsCLIIsTheLibrarysVersion` fails until they all match `gui/go.mod`.
-- Drop the fork when a Wails release has the fix.
-
-`gui/frameguard.go` keeps the canvas's frame away from the app's bound methods. It lets a `/wails/` request through only with `x-wails-client-id` or `x-wails-stream-session`, which only the runtime sends. Wails adds `x-wails-window-id` and `x-wails-window-name` to every request a window makes, the frame's included, and outside server mode it reads a call from the query string, so an older guard that took any `x-wails-*` header let a no-cors GET from the frame call the Service. The guard's test sends Wails' own headers on every request.
+- **The terminal's library**, libghostty-vt, is built by `desktop/term/natives` from a pinned Ghostty commit, and published as a pre-release of this repository. The app comes with it and refuses one whose hash isn't in its manifest.
+- **The canvas** (`desktop/ui/canvas/page`, Excalidraw) is the only page in a web view. `desktop/web` shuts it in: its own scheme and content policy, no calls into Go, no permissions, downloads or navigation. Keep it that way: agents write what it shows.
 
 ## Release
 
-Push a tag `v<semver>`. `.github/workflows/release.yml` builds macOS (arm64, amd64), Linux (amd64, arm64) and Windows (amd64) with `scripts/release-build.sh`, then each installer with `scripts/release-installer.sh`:
-- the dmg;
-- the NSIS installer (`gui/build/windows/installer.nsi`). Before it touches any files, it and the uninstaller run `agentyard guest uninstall` without a window: hidden plumbing that quits the app, stops agentyard as `down` does, then ends what's left of this install's own processes (the daemon by its pid, this home's VMs, this install's `agentyard.exe` by image path). `--list` prints the running agents for the prompt, and `--purge` (the uninstaller's "Also remove agentyard's data") removes the home, only if it is one;
-- the AppImage (pinned appimagetool and runtime).
+Push a tag `v<semver>`. `.github/workflows/release.yml` builds every platform with `desktop/packaging`, which uses MyGo's `mygo build` (`desktop/mygo.json`), checks the files, and publishes the release, a draft until all of it is up:
 
-Every download also carries agentyard's static Linux builds, for agents' VMs and for Add a machine. The workflow then writes `latest.json` with `tools/release`, signs it with the `AGENTYARD_SIGNING_KEY` secret (an ed25519 key whose public half is in `internal/update`), and publishes the release. Running the workflow by hand only builds: nothing is signed or published.
+- `agentyard-darwin-arm64.dmg`, `agentyard-darwin-amd64.dmg`;
+- `agentyard-windows-amd64-setup.exe`. It closes the app's window and leaves agents running. The uninstaller runs `agentyard guest uninstall`: hidden plumbing that stops agentyard as `down` does, then ends what's left of this install's own processes. `--purge` ("Also remove agentyard's data") removes the home, only if it is one;
+- `agentyard-linux-amd64.AppImage`, `agentyard-linux-arm64.AppImage`;
+- `update-<platform>.json` with the update files, signed with the `AGENTYARD_SIGNING_KEY` secret (an ed25519 key), and `SHA256SUMS`.
 
-The app installs only a `latest.json` signed by that key, and only an archive whose SHA-256 matches it. `AGENTYARD_UPDATE_URL` points the update check at a mirror; the signature must still verify.
+Every download also carries agentyard's builds for the machines and VMs it sets up. Notes written by hand go in `.github/release-notes/v<version>.md`. Running the workflow by hand only builds: nothing is signed or published.
+
+- **The app reads `update-<platform>.json` of the repository's latest release** and installs only what the release key signed. So every other release there, such as the terminal's libraries, must be a pre-release.
+- **There's no `latest.json` any more**, so 0.8.5 and earlier don't find new releases: they need one install by hand.
+- **The macOS signature is ad hoc**, new with each version, so macOS asks again for Screen Recording and Accessibility after an update. `AGENTYARD_CODESIGN_IDENTITY` signs with a certificate instead.
+- To try packaging: `cd desktop && go run ./packaging build -version 0.9.0 -platform linux/amd64` leaves the installers in `desktop/dist/release` (macOS needs a Mac, Windows `makensis`).
 
 ## Layout
 
@@ -117,7 +122,11 @@ The app installs only a `latest.json` signed by that key, and only an archive wh
 | `internal/link`, `internal/a2a`, `internal/control` | The links between machines over ssh, the A2A endpoint, and the control socket the CLI and app use |
 | `internal/audit`, `internal/checkpoint`, `internal/clean`, `internal/disk` | The audit log and persisted state (SQLite), checkpoints, `clean`, and disk checks |
 | `internal/rexattach`, `internal/attachui` | Attaching a terminal to a Rex session, for `agentyard attach` and the app |
-| `internal/setup`, `internal/update` | First-run setup (pinned smolvm, Rex and gVisor, installed as you) and the app's self-updater |
-| `gui/` | The desktop app: Wails v3, React, shadcn/ui on Base UI, and the terminal (wterm on Ghostty's core) |
+| `internal/setup`, `internal/update` | First-run setup (pinned smolvm, Rex and gVisor, installed as you) and the release key |
+| `internal/signin` | What to say and do when an agent has no login to start with |
+| `internal/vcs`, `internal/gitsafe`, `internal/projectfs` | The app's git and files in a project's folder, where nothing the repo names is run |
+| `desktop/` | The desktop app, on MyGo: `core/` (the app without a screen), `native/` (the system), `ui/` (a package per feature), `term/` (the terminal on Ghostty's library), `web/` (the canvas's web view), `packaging/` |
+| `gui/` | The old app, on Wails v3 and React |
 | `e2e/`, `skeleton/` | The end-to-end harness, and the walking skeleton it grew from |
-| `site/`, `scripts/`, `tools/release` | The landing page, the release build, and the release manifest |
+| `site/` | The landing page. A push to `main` that changes it publishes it |
+| `scripts/`, `tools/release` | The old app's release build and manifest |
