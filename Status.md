@@ -31,7 +31,7 @@ Checked on a Windows 11 VM with no sandbox: installing per user, an unisolated a
 The table is from earlier versions. **Since the latest changes** (the new app, sign-in before a start, approval of a project's `.agentyard.yaml`), these haven't been tried again on a real machine:
 
 - microVMs on Windows, and gVisor and dev containers anywhere;
-- on Windows: the harnesses with real logins, and the question the uninstaller asks;
+- on Windows: the harnesses with real logins (the app's sign-in screens were tested there with stand-in logins), and the question the uninstaller asks;
 - signing in on another machine through agentyard, and a sign-in for one agent inside a sandbox;
 - an answer from one of OpenCode's free models inside a microVM (their limit was reached);
 - projects made to attack the machine, on Windows;
