@@ -24,7 +24,7 @@ agentyard attach frontend                        # the agent's window in this te
 
 | Command | Does |
 |---|---|
-| `up [projects…]` | Start the resident agents, or the named ones, step by step. On a terminal it asks first when an agent has no login, or its `.agentyard.yaml` asks for something you haven't allowed (`open` and `restart` too); in a script it says so and doesn't ask |
+| `up [projects…]` | Start the always-on agents (`lifecycle: resident`), or the named ones, step by step. On a terminal it asks first when an agent has no login, or its `.agentyard.yaml` asks for something you haven't allowed (`open` and `restart` too); in a script it says so and doesn't ask |
 | `stop <project>` | Stop one agent; its in-flight tasks fail back as stopped by user |
 | `restart <project>` | Restart one agent to pick up settings; it carries on with its conversation |
 | `down` | Stop every agent on this machine with its VM or sandbox, then the daemon, then agentyard's own Rex server (the only bulk stop). Its sessions are saved, and each agent's tabs come back at its next start. It never stops a Rex server agentyard didn't start, and agents on other machines keep running. It stays stopped: neither an open app nor another machine's link starts it again, only you do (`up`, `open`, or **Start agentyard** in the app). The app's **Stop agentyard…** does the same |
@@ -32,7 +32,7 @@ agentyard attach frontend                        # the agent's window in this te
 | `peer <a> <b> [--one-way]`, `unpeer …` | Link or unlink two agents |
 | `spec <project> [--json]` | The resolved settings, where each came from, the template hash and the start plan |
 | `detect <project> [--apply]` | Re-run toolchain detection; show (or write) what changed |
-| `remove <project> [--purge]` | Stop its agent and unregister it; `--purge` deletes its VM and state too |
+| `remove <project> [--purge] [--here]` | Stop its agent, close its terminals and unregister it; `--purge` deletes its VM and state too. One on another machine is removed there and here; with `--here` only from this computer's list |
 
 ## Seeing what's going on
 
@@ -126,8 +126,16 @@ It only writes for the agents it finds; `--to` names them. `--project DIR` write
 
 | Command | Does |
 |---|---|
-| `host add <name> <ssh-target>` | Set up another machine over ssh, as you |
-| `host forward <name> on\|off` | Lend that machine short-lived tokens of this machine's Claude login. After `off`, one already there works until it expires |
+| `host add <name> <ssh-target>` | Set up another machine over ssh, as you, in a folder of your own there. Again: update it |
+| `… --ssh-arg ARG` | An extra ssh argument, such as `-i ~/.ssh/devbox` (repeatable) |
+| `… --forward-login yes\|no` | Whether its agents use this computer's logins. Default: yes for a new machine; with `--its-agentyard` it asks |
+| `… --its-agentyard` | Use the agentyard that's already on that machine: your own other computer |
+| `… --space ID` | Use the folder another computer of yours made there (its six characters); `mine`: this computer's own |
+| `host remove <name> [--yes]` | Delete your folder there with your agents, and forget the machine. It says what goes and asks; a script needs `--yes`. Project folders stay |
+| `host remove <name> --here` | The machine can't be reached: forget it on this computer only. It prints the command that deletes the rest there |
+| `host forward <name> on\|off` | Whether that machine's agents use this computer's logins. `off` deletes the copies there |
+
+See [[Other machines]] and [[Logins and credentials|Logins-and-credentials#agents-on-other-machines]].
 
 ## Environment
 

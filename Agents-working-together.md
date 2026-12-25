@@ -8,7 +8,7 @@ Linking `frontend` and `backend` lets each send the other tasks. A link can also
 - **From the command line:** `agentyard peer frontend backend` (`--one-way`: only frontend → backend); `agentyard unpeer` takes it back.
 - **In `mesh.yaml`:** `peers: { frontend: [backend], backend: [frontend] }`.
 
-Links are yours alone: a repo's `.agentyard.yaml` can never add one. Agents on other machines are linked the same way, by their `name@machine` address.
+Links are yours alone: a repo's `.agentyard.yaml` can never add one. Agents on other machines are linked the same way, by their `name@machine` address. The other machine has to allow the link too; [[Peers|The-app]] shows when it doesn't yet, and has a button for it.
 
 Each agent is told who its peers are, with their descriptions, when it starts, and again with its next prompt after its links change, so you don't need to tell it to delegate. A good **description** (Settings › Agent) tells the others what an agent owns.
 

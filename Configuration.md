@@ -17,7 +17,7 @@ Some keys are **mesh.yaml only**, so a cloned repo can't grant itself anything: 
 version: 1
 
 hosts:                          # other machines (see Other machines)
-  devbox: { url: ssh://me@devbox }
+  devbox: { url: ssh://me@devbox, agentyard: ~/.agentyard-k3f9x2/bin/agentyard, home: ~/.agentyard-k3f9x2, forward_login: true }
 
 defaults:                       # for every agent, unless overridden
   model: sonnet
@@ -55,7 +55,7 @@ Any key from the repo spec below (written flat, without its section), plus:
 | `reads` | project names | Their folders, read-only, at `/peers/<name>` |
 | `mounts` | `[{ path, at, writable }]` | Folders of this machine shared into its sandbox: `path` here (`~` works), `at` inside, such as `/data` or `/home/agent/notes`. Read-only unless `writable: true`. Not `/workspace`, `/state`, `/peers` or a system folder. A change recreates its sandbox at the next start. With no isolation they don't apply: it reaches your folders at their own paths |
 | `ssh` | `{ keys: [SHA256:…], hosts: [github.com] }` | Your SSH keys it may use, by fingerprint, for logins to those servers, through agentyard; the keys never enter its sandbox (see [[Logins and credentials]]) |
-| `lifecycle` | `on-demand` (default), `resident`, `ephemeral` | When it runs (see [[Projects and agents]]) |
+| `lifecycle` | `on-demand` (default), `resident` (**Always on** in the app), `ephemeral` | When it runs (see [[Projects and agents]]) |
 | `ephemeral` | `{ max_parallel, base, keep_failed }` | Settings for `lifecycle: ephemeral`: workers at once, what each branch starts from (`head` or a ref), keep failed workers |
 | `isolation` | `vm`, `gvisor`, `devcontainer`, `none` | Unset: the best the machine has (see [[Isolation]]) |
 | `inbound` | `auto` (default), `ask`, `queue` | What a new task does while you're at its terminal (see [[Agents working together]]) |
@@ -72,10 +72,11 @@ Any key from the repo spec below (written flat, without its section), plus:
 |---|---|
 | `url` | `ssh://user@host[:port]`. No url: accept its links, never dial it |
 | `ssh_args` | Extra ssh arguments, such as `[-i, ~/.ssh/key]`. Your `~/.ssh/config` applies without them |
-| `agentyard` | The agentyard command there (default: found on its login PATH; an absolute path is safer) |
-| `home` | Its agentyard home (default `~/.agentyard`) |
+| `agentyard` | The agentyard command there (default: found on its login PATH). `host add` writes the one in your folder there |
+| `home` | The agentyard home to use there: your own folder, `~/.agentyard-<id>` (default `~/.agentyard`). See [Other machines](Other-machines#your-own-folder-there) |
 | `autostart` | `false`: don't start a daemon there when none runs (when a systemd unit owns it) |
-| `forward_login` | `true`: lend it short-lived tokens of this machine's Claude login |
+| `forward_login` | `true`: its agents use this computer's logins (see [Logins and credentials](Logins-and-credentials#agents-on-other-machines)) |
+| `id`, `as` | Written by `host add`: the id of the computer that links in under this name, and the name that machine knows this one by, when it isn't its own |
 
 ### `orchestrator:`
 

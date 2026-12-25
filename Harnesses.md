@@ -9,7 +9,7 @@ An agent runs one coding agent, its **harness**: `harness: <name>` in mesh.yaml,
 | [[OpenCode]] | `opencode` | 2.6.6, exactly | your OpenCode's login for the model's provider (a key or a sign-in), an `api_key`, or a sign-in in the agent; its free models need no login |
 | [[pi]] | `pi` | 1.10.0, exactly | the login your pi would use (a sign-in, or a key for one of 20 providers), an `api_key`, or a sign-in in the agent |
 
-There's nothing to set up: whatever login you made in the harness on that machine, a sign-in or an API key, is the one its agents reuse, in the harness's own order. A sandboxed agent holds only a placeholder: the real token stays on your machine and is swapped in on the way out. If there's no login yet, agentyard says so before the start and offers to run the harness's own sign-in. [[Logins and credentials]] lists, per harness, what's reused, where it's found on each OS, and what isn't reused and why.
+There's nothing to set up: whatever login you made in the harness on that machine, a sign-in or an API key, is the one its agents reuse, in the harness's own order. A sandboxed agent holds only a placeholder: the real token stays outside the sandbox and is swapped in on the way out. If there's no login yet, agentyard says so before the start and offers to run the harness's own sign-in. Agents on [[other machines|Other-machines]] use the logins on this computer. [[Logins and credentials]] lists, per harness, what's reused, where it's found on each OS, and what isn't reused and why.
 
 ## Versions
 

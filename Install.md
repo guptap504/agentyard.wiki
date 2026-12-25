@@ -117,10 +117,11 @@ A build made this way doesn't update itself.
 
 ## Uninstalling
 
-1. In a terminal, `agentyard down` (or **Stop agentyard…** in the app) stops every agent, the daemon and agentyard's Rex server.
-2. For each project, `agentyard remove <project> --purge` deletes its VM and its state (logins, conversation history).
-3. `agentyard clean --yes --seeds` removes the templates and caches nothing uses any more.
-4. Delete the app, and `~/.agentyard`. If you ran `agentyard service install`, run `agentyard service uninstall` first. On Linux, the app is `~/.local/share/agentyard/app`, plus its menu entry `~/.local/share/applications/agentyard.desktop` and its icons, `~/.local/share/icons/hicolor/*/apps/agentyard.png`.
+1. If you added other machines, remove them first (**Machines** › **Remove**, or `agentyard host remove <name>`): that deletes your agents and logins there too.
+2. In a terminal, `agentyard down` (or **Stop agentyard…** in the app) stops every agent, the daemon and agentyard's Rex server.
+3. For each project, `agentyard remove <project> --purge` deletes its VM and its state (logins, conversation history).
+4. `agentyard clean --yes --seeds` removes the templates and caches nothing uses any more.
+5. Delete the app, and `~/.agentyard`. If you ran `agentyard service install`, run `agentyard service uninstall` first. On Linux, the app is `~/.local/share/agentyard/app`, plus its menu entry `~/.local/share/applications/agentyard.desktop` and its icons, `~/.local/share/icons/hicolor/*/apps/agentyard.png`.
 
 On Windows, uninstall agentyard from Settings › Apps. It also takes the command off your PATH. The uninstaller stops agentyard first, as `agentyard down` does: it lists the agents that run and asks, then stops them, the daemon and agentyard's Rex server, and ends what's left of agentyard's own programs from that install. It never stops a Rex server agentyard didn't start. Its option **Also remove agentyard's data** (unticked by default) also deletes the agentyard home, `%USERPROFILE%\.agentyard` (agents' state, the logins it stored, and settings), once agentyard's programs have exited, and the coding agents agentyard installed for agents with no sandbox, `%USERPROFILE%\.local\share\agentyard`. It removes only a folder that really is an agentyard home. A coding agent you installed yourself (your own `claude`, say) stays. Installing a new version over an old one doesn't do any of this: your agents keep running.
 

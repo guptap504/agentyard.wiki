@@ -6,27 +6,29 @@ Before an agent starts, agentyard looks for the login its harness would use on t
 
 ![The question before a start: no login was found](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/sign-in.webp)
 
-- **Sign in on this machine.** The harness's own sign-in runs in a terminal in the app, as you: the same as running `claude auth login`, `codex login` and so on yourself. Every agent that reuses the login gets it.
+- **Sign in on this machine.** agentyard installs the harness first if it isn't there, and shows how far that is. Then the harness's own sign-in runs in a terminal in the app, as you: the same as running `claude auth login`, `codex login` and so on yourself. Every agent that reuses the login gets it.
 - **Copy the command** and run it in a terminal of yours. The dialog goes on by itself once the login is there.
-- **Sign in for this agent only.** The agent starts, and you sign in in its own window. The login stays in that agent's state and no other agent gets it. `mode: login` goes in its entry in `mesh.yaml`. This isn't possible for Claude Code yet; the dialog says why.
+- **Sign in for this agent only.** The agent starts, and you sign in in its own window. The login stays in that agent's state and no other agent gets it. `mode: login` goes in its entry in `mesh.yaml`. For Claude Code this works only without isolation on a machine you added; elsewhere the dialog says why not.
 - **Look again**, if you've just signed in or set a key, or **Cancel**.
 
-**The agents that wait start by themselves** once a login is there, however it got there. For an agent on another machine, the sign-in runs on that machine.
+**The agents that wait start by themselves** once a login is there, however it got there. An agent on another machine normally uses this computer's login, so the sign-in runs here; when it's set to use the login there, it runs there.
 
 On the command line, `agentyard up`, `open` and `restart` ask the same on a terminal (`here`, `agent` or `cancel`). In a script they print the places and the exact command.
 
 agentyard doesn't read, log or keep what the sign-in shows on its screen; it only looks at the harness's login again. No agent can start one.
 
+**When a login ends while an agent runs,** or the provider refuses it, the agent's page says so and has **Sign in again…** (also in its **⋯** menu and ⌘K). The agent has the new login within a minute; then ask it again. If the login came from another computer, sign in on that computer, not in the agent's window.
+
 OpenCode's free models need no login, so an OpenCode agent on them starts without a question (see [[OpenCode|OpenCode#free-models]]).
 
-On Windows, the app's sign-in screens were tested with stand-in logins, not real ones. Not tried live yet: signing in on another machine through agentyard, and signing in for one agent inside a sandbox.
+On Windows, signing in was tested with stand-in logins, not real ones.
 
-## What stays on your machine
+## What stays on this computer
 
 - **The real token or key never enters a sandbox.** The agent has a placeholder; the real one is put in outside the sandbox, on requests to that provider only. `agentyard spec`, `status`, Activity and the logs name a login's kind and source, never its value.
 - **Refresh tokens stay with the harness that owns them.** agentyard doesn't copy, use or send one.
-- **Your keys aren't copied to other machines.** The one exception you can turn on lends another machine short-lived Claude tokens (see [below](#agents-on-other-machines)).
-- **In `mesh.yaml` a key is only a reference** (`keychain:…`, `env:…`, `file:…`).
+- **A machine you add gets a copy of the logins its agents use,** unless you turn that off: a short-lived token where the login has one, else the key itself. See [below](#agents-on-other-machines).
+- **In `mesh.yaml` a key is only a reference** (`keychain:…`, `env:…`, `file:…`, or `machine:…` for a key kept on another computer).
 - **SSH keys** stay in your SSH agent (see [below](#ssh-keys-for-git-over-ssh)).
 
 An agent without isolation runs as you, so it can read what you can. The placeholder doesn't change that.
@@ -123,26 +125,39 @@ Each harness has its own entry under `auth` (`codex:`, `opencode:`, `pi:` and so
 
 ## Agents on other machines
 
-Nothing is copied between machines. An agent on another machine reuses **that** machine's login.
+**Agents on a machine you add use this computer's logins.** You don't sign in again on the server. This works for all six harnesses, and for every login they can reuse here: sign-ins and API keys.
 
-When that machine has no Claude login, it can **borrow short-lived tokens of this machine's login** instead. Adding the machine asks whether to; later, use the machine's sheet in the app (the gear on its sidebar group) or `agentyard host forward <machine> on|off`. Then the other machine's daemon asks this one, over the link, for an access token when it needs one:
+It's one choice per machine, on from the start for a machine you add. To change it, use **Machines** › **Isolation and login** in the app, or `agentyard host forward <machine> on|off`. With `--its-agentyard`, `host add` asks first, and that machine's own logins are used before this computer's.
 
-- never the refresh token, which stays here;
-- only while this machine is linked to it, and only for machines you've turned it on for; each answer is logged, without the token;
-- the agent there never holds the token either: it's swapped in on the way out, as above;
-- anyone with root on that machine could read the token until it expires (within hours);
-- turning it off stops new tokens; one already there works until it expires.
+What the server gets, over the ssh link:
 
-One agent can ask for it too: `auth: { claude: { mode: forward } }`.
+- **A short-lived access token**, where the login has one. The server asks for the next one before it expires. **The refresh token never leaves this computer.**
+- **The key itself**, where the login is one that doesn't expire: an API key, or Copilot CLI's GitHub token. If you change it here, the server gets the new one within minutes.
+
+The copy is in your folder on the server, readable only by the account you use there. The agent itself holds only a placeholder, as here: the proxy that puts the real login in runs on the server. So agents go on working while this computer sleeps or is offline, for as long as the token lasts.
+
+**Whoever can use that account, or has root on that machine, could read the copy.** If you don't want that on some machine, turn it off for it. Each agent there then signs in once in its own window, or uses another login you choose in its settings.
+
+The copies are deleted when you turn it off, when the last agent there that uses them is removed, and when you remove the machine. If the machine can't be reached then, they go once it's linked again. A key that was on a server you no longer trust should be replaced at its provider. Each time a server gets a login, Activity records it, without the login.
+
+When a login ends, sign in again on this computer: the server gets the new one by itself. The agent's page says which computer that is.
+
+**For one agent** you can choose otherwise, in its settings:
+
+- **Use the login that's on that machine.** It's the login of the account's owner there, and billed to them. In a folder of your own, agentyard never takes it unless you choose this.
+- **Log in once in its window**, for that agent only.
+- **An API key**, kept on this computer (that machine gets a copy) or kept on that machine.
+
+A machine added with an earlier version keeps what it had. One with an older agentyard only knows Claude's sign-in: update it.
 
 ## The modes
 
 | `auth: { <harness>: { … } }` | Means |
 |---|---|
-| (unset) | Reuse this machine's login of that harness. With none, the start [asks you](#when-theres-no-login). An agent that has signed in in its own window (agy, Codex, Copilot CLI, pi) keeps that login |
-| `mode: reuse` | Reuse, said explicitly: always the machine's login, also when the agent has one of its own |
-| `api_key: <ref>` | An API key from `keychain:…`, `env:…` or `file:…`. It wins over any reused login |
-| `mode: forward` | Claude Code only: short-lived tokens of the login on the machine that links to this one |
+| (unset) | Reuse the login of that harness on the machine the agent runs on; in your own folder on another machine, the login of the computer that added it. With none, the start [asks you](#when-theres-no-login). An agent that has signed in in its own window (agy, Codex, Copilot CLI, pi) keeps that login |
+| `mode: reuse` | Always the login of the machine the agent runs on, also when the agent has one of its own |
+| `api_key: <ref>` | An API key from `keychain:…`, `env:…` or `file:…`, or `machine:<name>` for one kept on the computer that links to this machine. It wins over any reused login |
+| `mode: forward` | The login on the computer that links to this machine, for any harness |
 | `mode: login` | You log in once in the agent's terminal. That's a separate login of its own, kept in the agent's state, which never touches this machine's (not in dev containers) |
 
 A repo's `.agentyard.yaml` can never set `auth`.
