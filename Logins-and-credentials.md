@@ -4,6 +4,8 @@ Agents use the logins you already have. You don't create keys or tokens for them
 
 Before an agent starts, agentyard looks for the login its harness would use on that machine. This is the same at every isolation level (a microVM, gVisor, a dev container or none), and for agents on other machines. If there's none, or it has expired, was refused, or is of a kind agentyard can't reuse, the start waits and says so, with every place it looked in. You choose:
 
+![The question before a start: no login was found](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/sign-in.webp)
+
 - **Sign in on this machine.** The harness's own sign-in runs in a terminal in the app, as you: the same as running `claude auth login`, `codex login` and so on yourself. Every agent that reuses the login gets it.
 - **Copy the command** and run it in a terminal of yours. The dialog goes on by itself once the login is there.
 - **Sign in for this agent only.** The agent starts, and you sign in in its own window. The login stays in that agent's state and no other agent gets it. `mode: login` goes in its entry in `mesh.yaml`. This isn't possible for Claude Code yet; the dialog says why.
@@ -17,7 +19,7 @@ agentyard doesn't read, log or keep what the sign-in shows on its screen; it onl
 
 OpenCode's free models need no login, so an OpenCode agent on them starts without a question (see [[OpenCode|OpenCode#free-models]]).
 
-Not tried live yet: signing in on another machine or on Windows through agentyard, and signing in for one agent inside a sandbox.
+On Windows, the app's sign-in screens were tested with stand-in logins, not real ones. Not tried live yet: signing in on another machine through agentyard, and signing in for one agent inside a sandbox.
 
 ## What stays on your machine
 

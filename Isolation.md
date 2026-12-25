@@ -9,7 +9,7 @@ Each agent runs in a sandbox, chosen per agent. By default it gets the best this
 | **Dev container** (`devcontainer`) | A Docker or Podman container, from a `devcontainer.json` agentyard writes itself | Shares the kernel | Anywhere with Docker or Podman; never the default |
 | **None** (`none`) | Your own Claude Code in the project folder, as you | No isolation | Anywhere |
 
-![Choosing isolation when adding an orchestrator](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/add-orchestrator.webp)
+![Choosing isolation when adding a project](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/isolation.webp)
 
 In the app, the choice is a set of cards (Add a project › Isolation & login, and the same tab in Settings). Each card says what the option gives, and when one isn't available, why, and what would make it so. In `mesh.yaml` it's `isolation:` on the agent's entry; unset means the best the machine has. `isolation: vm` refuses to start on a machine without microVMs rather than fall back. A repo's `.agentyard.yaml` can't set it.
 

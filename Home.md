@@ -1,4 +1,4 @@
-![The agentyard app: three agents on this computer](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/home.webp)
+![The agentyard app: agents on this computer and on another machine](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/home.webp)
 
 **agentyard** gives each of your projects its own coding agent: Claude Code, agy, Codex, Copilot CLI, OpenCode or pi ([[Harnesses]]). Each agent:
 

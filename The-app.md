@@ -1,6 +1,6 @@
 A tour of the desktop app. On Linux and Windows, read **Ctrl+Shift** wherever this page says **⌘**, and **Ctrl+Shift** plus the key wherever it says **⌘⇧**. If you used 0.8.5 or earlier, see [[What's different from the old app|Whats-different-from-the-old-app]].
 
-The pictures here are still of the old app. The pages are much the same.
+The agents in the pictures, and what they say, are made up.
 
 ## The layout
 

@@ -41,6 +41,8 @@ The rest applies at the next start: the description, instructions, the model of 
 
 ### Saying yes or no
 
+![The question before a start: what a project's .agentyard.yaml asks for](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/approve-repo-spec.webp)
+
 - **In the app,** a start or restart asks first: **Allow and start**, **Start without the changes**, or **Cancel**. It lists each thing the file asks for, what it was before, and what it reaches. Later, **Review…** on the agent's page shows it again.
 - **On the command line,** `agentyard up`, `open` and `restart` ask `allow`, `without` or `cancel` on a terminal. In a script or a pipe nothing can be asked, so the agent starts without the changes, and the output says how to allow them.
 - **`agentyard approve <project>`** shows what the file asks for and asks for a yes or no. It needs a terminal. What you allow applies from the agent's next start or restart.
