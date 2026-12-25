@@ -1,4 +1,4 @@
-Ten minutes from opening the app to two agents working something out together. You need two project folders (git repositories work best) and a Claude login on this computer.
+Ten minutes from opening the app to two agents working something out together. You need two project folders (git repositories work best) and a Claude login on this computer. Without one, agentyard offers to sign you in when the agent starts.
 
 ## 1. Add your first project
 
@@ -11,7 +11,7 @@ Press **⌘N** (Ctrl+Shift+N on Linux and Windows), or the **+** next to **This 
 - **Toolchains:** the ones the folder's files call for are already ticked (Go for a `go.mod`, Node.js for a `package.json`, and so on). Tick any others the agent should have.
 - **Isolation & login:** which sandbox it runs in. **Automatic** picks the best one this computer has. See [[Isolation]].
 
-Press **Check**, then **Add and start**. The first start builds the project's template (about a minute plus downloads); later starts take a second or two. You can watch each step as it happens.
+Press **Check**, then **Add and start**. If the folder has an `.agentyard.yaml` that asks for more than your defaults, it's shown first, and you choose whether to allow it. The first start builds the project's template (about a minute plus downloads); later starts take a second or two. You can watch each step as it happens.
 
 ## 2. Talk to it
 
@@ -21,7 +21,7 @@ Click the agent in the sidebar. Its page is a live terminal with Claude Code run
 
 Type to it as you would in any terminal. **⌘T** opens a shell in the same sandbox, as another tab; **⌘W** closes it. The agent's own window always stays.
 
-Closing the app closes nothing: the agent and its shells keep running in their Rex session, and they're where you left them when you open the app again.
+Quitting the app closes nothing: the agent and its shells keep running in their Rex session, and they're where you left them when you open the app again.
 
 ## 3. Add a second project, linked to the first
 
@@ -39,7 +39,7 @@ In the second agent's terminal, ask it something only the first project knows, f
 
 The agent sees its peers and calls `a2a_send_task`. Open **Messages** (⌘⇧M) to follow it: the task appears with who asked whom, the first agent answers in its own terminal, and the reply goes back to the one that asked.
 
-You can also send a task yourself from the box at the top of Messages, to any agent on this computer. A stopped agent starts for it.
+You can also send a task yourself from the box at the bottom of Messages, to any agent on this computer. A stopped agent starts for it.
 
 ## 5. Stop and start
 
