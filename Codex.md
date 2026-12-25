@@ -14,7 +14,7 @@ Codex signs in one of three ways (`auth: { codex: { mode: … } }`):
   - An **API-key login**'s key is swapped in on requests to `api.openai.com`. A key doesn't expire; it's re-read at every check.
   - **Not reused:** a personal access token or agent identity (`CODEX_ACCESS_TOKEN`), Amazon Bedrock, a `model_provider` other than OpenAI or an `openai_base_url` elsewhere, and on Windows the encrypted store (set `cli_auth_credentials_store = "file"`, or use an `api_key`). The start says which and what to use instead.
 - **api_key**: `auth: { codex: { api_key: keychain:openai-key } }` (or `env:`, `file:`). It overrides reuse. The agent holds a placeholder; the key is swapped in on requests to `api.openai.com`.
-- **login**: Codex shows its own sign-in screen in the agent's window (choose the device code in a sandbox). That login is the agent's own, kept in its state dir, and only then can it reach `auth.openai.com`. It's also the default when there's no fresh host login.
+- **login**: Codex shows its own sign-in screen in the agent's window (choose the device code in a sandbox). That login is the agent's own, kept in its state dir, and only then can it reach `auth.openai.com`. With no Codex login on the machine, a start asks whether to sign in on the machine or for this agent only (see [[Logins and credentials|Logins-and-credentials#when-theres-no-login]]).
 
 Only Codex's own login is ever used for Codex: never Claude's or another harness's.
 

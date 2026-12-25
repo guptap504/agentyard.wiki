@@ -11,7 +11,7 @@ Models are given as pi gives them, `provider/model`. With no model set, pi uses 
 
 | `auth: { pi: … }` | What the agent gets |
 | --- | --- |
-| (nothing) | Your own pi login if you have a fresh one on this machine, else a pi login of the agent's own. An agent stays with what it started with. |
+| (nothing) | Your own pi login on this machine. With none, a start [asks](Logins-and-credentials#when-theres-no-login) whether to sign in on the machine or for this agent only. An agent with a login of its own keeps it. |
 | `mode: reuse` | Your own pi login: whatever pi itself would use on this machine (below). |
 | `api_key: env:VAR` (or `keychain:…`, `file:…`) | An API key for the provider of the agent's model: Anthropic (`anthropic/…`, the default), OpenAI (`openai/…`), Google (`google/…`), or another of the 20 providers agentyard knows (OpenRouter, xAI, Groq, Mistral, DeepSeek and more). |
 | `mode: login` | A login of the agent's own: run `/login` once in its pane. It stays in the agent's state dir. |
