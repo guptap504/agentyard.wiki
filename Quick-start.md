@@ -6,12 +6,18 @@ Press **⌘N** (Ctrl+Shift+N on Linux and Windows), or the **+** next to **This 
 
 ![Add a project](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/add-project.webp)
 
-- **Folder:** pick the project. **Choose…** opens a folder browser.
-- **Name:** how you and the other agents refer to it. Leave it empty to use the folder's name.
-- **Toolchains:** the ones the folder's files call for are already ticked (Go for a `go.mod`, Node.js for a `package.json`, and so on). Tick any others the agent should have.
+Only the folder is needed: **Choose…** opens a folder browser. Then press **Add and start**.
+
+The rest has defaults, which you can change later in the agent's settings:
+
+- **Name:** how you and the other agents refer to it. Left empty, it's the folder's name.
+- **Agent:** the coding agent it runs. Claude Code, unless you pick another.
+- **More options:** its toolchains, model, description, peers and how it takes work. The line says what's set, such as "Go, from go.mod".
 - **Isolation & login:** which sandbox it runs in. **Automatic** picks the best one this computer has. See [[Isolation]].
 
-Press **Check**, then **Add and start**. If the folder has an `.agentyard.yaml` that asks for more than your defaults, it's shown first, and you choose whether to allow it. The first start builds the project's template (about a minute plus downloads); later starts take a second or two. You can watch each step as it happens.
+If the folder has an `.agentyard.yaml` that asks for more than your defaults, it's shown first, and you choose whether to allow it. **Review** shows what will be written even when nothing needs an answer.
+
+**The first start takes a few minutes in a sandbox.** It downloads what's missing and sets the agent up once. Its page shows each step, and you can leave it. Later starts take about a second. If the coding agent has no login on this computer, the start asks you to sign in, installs the coding agent first if need be, and goes on by itself after.
 
 ## 2. Talk to it
 
@@ -25,7 +31,7 @@ Quitting the app closes nothing: the agent and its shells keep running in their 
 
 ## 3. Add a second project, linked to the first
 
-Add another project the same way. Under **Peers**, pick the first project: that links them both ways, so each can send the other tasks.
+Add another project the same way. Under **More options**, in **Peers**, pick the first project: that links them both ways, so each can send the other tasks.
 
 You can link agents later too, in **Peers** (⌘⇧P):
 
@@ -45,7 +51,7 @@ You can also send a task yourself from the box at the bottom of Messages, to any
 
 - The **⋯** menu at the top right of an agent's page has **Restart**, **Stop**, **Settings** and **Remove**. **⌘K** on its page has them too.
 - On a stopped agent's page, **Enter** starts it.
-- **Start the resident agents** on the Agents page (⌘⇧A) starts every agent marked resident.
+- **Start the always-on agents** on the Agents page (⌘⇧A) starts every agent set to **Always on**.
 
 agentyard never stops an agent on its own. Only you do: Stop, `agentyard stop`, `agentyard down`, closing the agent's own window, or `/exit` in it.
 

@@ -1,6 +1,6 @@
 Every project's agent has an **editor** tab you open on demand: the project's folder, to open, edit and save its files, and its git changes, to stage, commit and push them, beside the agent's terminal and its [[Canvas]]. An orchestrator has no folder, so no editor.
 
-Open it from the agent's **⋯** menu (**Open editor**; **Close editor** while open), or **⌘K** › **Editor: show/hide**. It sits after the agent's own tab and its canvas, before the shells; **⌘→** and **⌘←** step through them. The app remembers, for each agent, whether it's open.
+Open it with its icon at the top right of the agent's page, from the agent's **⋯** menu, or with **⌘K** › **Editor: show**. **⌘P** (Ctrl+Shift+G on Linux and Windows) finds a file by its name and opens it. It sits after the agent's own tab and its canvas, before the shells; **⌘→** and **⌘←** step through them. The app remembers, for each agent, whether it's open.
 
 The editor is the app's own, drawn natively like the rest of it.
 

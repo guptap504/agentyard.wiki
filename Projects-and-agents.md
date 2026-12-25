@@ -2,7 +2,7 @@ An **agent** is a coding agent (Claude Code, or agy) bound to one project folder
 
 **One folder, one agent.** A folder that's already a project can't be added again, from the app, the command line or an orchestrator: agentyard says which project it is.
 
-**Names are unique in a home.** No two agents in one agentyard home may share a name. Two homes on one machine may each have an `api`: an agent's sandbox is named after it, and every home but the default one (`~/.agentyard`) starts its sandboxes' names with its own short prefix, so `api` runs in `api-agent` there and in, say, `ay3f9c2a-api-agent` in `$AGENTYARD_HOME`. The same name on two different machines is fine too: `api` and `api@devbox` are told apart.
+**Names are unique in a home.** No two agents in one agentyard home may share a name. Two homes on one machine may each have an `api`: an agent's sandbox is named after it, and every home but the default one (`~/.agentyard`) starts its sandboxes' names with its own short prefix, so `api` runs in `api-agent` there and in, say, `ay3f9c2a-api-agent` in `$AGENTYARD_HOME`. The same goes for your own folder on another machine (see [[Other machines|Other-machines#your-own-folder-there]]). The same name on two different machines is fine too: `api` and `api@devbox` are told apart.
 
 ## Two config files
 
@@ -22,7 +22,7 @@ A project doesn't need an `.agentyard.yaml`: adding it writes what agentyard det
 `lifecycle` in the agent's mesh entry (in the app: Settings › Agent › Runs):
 
 - **`on-demand`** (the default): it starts when you open it, or when a task arrives for it.
-- **`resident`**: `agentyard up`, and **Start the resident agents** in the app, start it. Use it for agents others rely on.
+- **`resident`** (**Always on** in the app): `agentyard up`, and **Start the always-on agents** in the app, start it, and an idle timeout never stops it. Use it for agents others rely on.
 - **`ephemeral`**: a fresh worker per task, each in its own VM with its own clone of the project on a new branch. `ephemeral: { max_parallel: 3, base: head, keep_failed: false }` sets how many run at once, what each branch starts from, and whether a failed worker is kept for you to look at. `agentyard discard <project>#<task>` removes one now. Workers need a microVM.
 
 A new agent starts as soon as you add it in the app.
@@ -143,4 +143,10 @@ Replacing it closes its shells and loses anything installed outside `/workspace`
 
 ## Removing a project
 
-**Remove** in the app, or `agentyard remove <project>`, takes it out of `mesh.yaml`. It stops the agent first if it runs. It leaves the VM, the state folder and the template behind, which `agentyard clean` removes later; `--purge` deletes them at once. The project folder itself is never touched.
+**Remove from agentyard…** in the app, or `agentyard remove <project>`, stops the agent, closes the terminals open in its session, and takes it out of `mesh.yaml`. The app says first which terminals close and what runs in them.
+
+It leaves the sandbox, the saved state (history, logins) and the template. Adding the folder again picks them up, and `agentyard clean` lists what nothing uses. To delete them at once, tick **Also delete its …** in the app, or use `--purge`. The project folder itself is never touched.
+
+A project on another machine is removed there and here. `agentyard remove <project> --here` only takes it off this computer's list: there it stays, and runs on.
+
+**If you moved the project's folder,** you don't need to remove it: its page offers **Choose where it is now…**. For one on another machine, change its `path:` in the `mesh.yaml` there.

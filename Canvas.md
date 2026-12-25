@@ -4,7 +4,7 @@ On Linux and Windows, read **Ctrl+Shift** wherever this page says **⌘**.
 
 ## Using it
 
-- **Open it** from the agent's **⋯** menu (**Open canvas**), or **⌘K** › **Canvas: show/hide**. The app remembers, for each agent, whether it's open.
+- **Open it** with its icon at the top right of the agent's page, from its **⋯** menu (**Open canvas**), or with **⌘K** › **Canvas: show**. The app remembers, for each agent, whether it's open.
 - **canvas**, the tab right after the agent's own on its page (before the [[Editor]] and its shells), shows its canvas in place of the terminal. **⌘W** closes the tab (the drawing stays); **⌘→** and **⌘←** step through the tabs in that order.
 - **When the agent draws** and its canvas is closed, the tab opens by itself, but what you're looking at stays on screen.
 - It's there whether or not the agent runs, and for agents on other machines too.

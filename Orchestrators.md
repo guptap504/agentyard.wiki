@@ -37,7 +37,7 @@ Each runs the same code as the app's buttons, and takes a reason. Activity and `
 
 **Some requests wait for you.** These show in Messages as a task from the orchestrator to you, with **Approve** and **Deny**:
 
-- removing a project with its VM and history (a purge);
+- removing a project with its VM and history (a purge), or one where a terminal you opened would close;
 - a restart that would replace a VM;
 - anything that would run without isolation.
 

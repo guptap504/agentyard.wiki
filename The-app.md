@@ -9,13 +9,13 @@ The agents in the pictures, and what they say, are made up.
 - **An agent's page** is its terminals, as tabs.
 - **The menu bar** is macOS's own on a Mac. On Linux and Windows it's hidden: **Alt** or **F10** shows it.
 
-**Closing the window** on a Mac leaves the app running: click its Dock icon to bring the window back, and hold it for a list of the agents. On Linux and Windows it quits the app. Quitting asks first when a file in the editor has unsaved changes. Agents keep running in every case.
+**Closing the window** on a Mac leaves the app running: click its Dock icon to bring the window back, and hold it for a list of the agents. On Linux and Windows it quits the app. Quitting asks first when a file in the editor has unsaved changes. Agents keep running in every case. The app opens on the agent you left it on.
 
 ## Agents (⌘⇧A)
 
 ![Agents](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/home.webp)
 
-Every agent, as a card per machine, with its description and state. **Start the resident agents** starts the agents marked `lifecycle: resident` that are down. When agents on this computer run without isolation, this page also shows the steps that would give them a sandbox.
+Every agent, as a card per machine, with its description and state. **Start the always-on agents** starts the agents set to **Always on** (`lifecycle: resident`) that are down. When agents on this computer run without isolation, this page also shows the steps that would give them a sandbox.
 
 ## An agent's page
 
@@ -25,10 +25,16 @@ Every agent, as a card per machine, with its description and state. **Start the 
 - **+** on the tab bar, or **⌘T**, opens a **shell in the same sandbox**, as the `agent` user in `/workspace`. **⌘W**, or a middle click on its tab, closes it. Drag a tab to move it. **⌘1–9** picks a tab; **⌘→** and **⌘←** step through them.
 - Every tab is a terminal in the project's Rex session, on agentyard's own Rex server. Quitting the app closes nothing, and the tabs are where you left them when you open it again. You can also open the same session in a terminal such as kitty or Ghostty with `agentyard attach`.
 - When the agent stops and starts again, its tabs come back as they were: the same order and names, the same tab in focus, each in its folder. A tab that ran a command comes back as a shell that says what ran there (see [[Projects and agents|Projects-and-agents#tabs-come-back]]).
-- **⋯** at the top right: its canvas and editor, **Restart**, **Stop**, **Settings**, **Remove**.
+- The two icons at the top right open its [[Canvas]] and [[Editor]]. **⋯** has them too, with **Restart**, **Stop**, **Settings**, **Sign in again…** and **Remove from agentyard…**.
 - When you change an agent's settings while it runs, a note above the terminal says what changed and whether a restart applies it.
 - **Before a start, the app may ask you something:** how to sign in, when its coding agent has no login here (see [[Logins and credentials|Logins-and-credentials#when-theres-no-login]]), or whether to allow what the project's `.agentyard.yaml` asks for (see [[What an agent can change]]).
 - While an agent starts, its page shows each step. A download has a progress bar: with how much is done when its size is known, and moving without a percentage when it isn't (a VM image pull, a template build).
+- **You can type before the window is ready.** It arrives once the window is there. If some keys may not have arrived, a line says so and offers **Type them again**. When the coding agent may be asking something as it opens (whether to trust the folder, say), keys from the first moment aren't sent, so they can't answer it by accident.
+- **When a start can't go on, the page says why once, and what to do:**
+  - *Its folder isn't there any more.* Choose **Choose where it is now…**, or put the folder back and it starts by itself.
+  - *Not enough disk space.* It says how much is free and how much the start needs.
+  - *A server couldn't be reached.* It names it, and tries again by itself.
+  - *The coding agent ended by itself.* It was quit in its window, or crashed. Start it, and it goes on with its conversation.
 
 **The terminal** is the same in every tab: 256 colours and true colour, a UTF-8 locale and your time zone. Icons from Nerd Fonts (nvim's file icons, prompts) draw if a Nerd Font is installed on the computer, such as Symbols Nerd Font Mono. It's built on Ghostty's terminal library, so it also has:
 
@@ -49,7 +55,7 @@ Select text with the mouse and copy it with **⌘C**; **⌘A** selects the whole
 - **The box at the bottom** sends a task to any agent on this computer, as if a peer had sent it. A stopped agent starts for it. **⌘↵** (Ctrl+Enter) sends.
 - **Click a task** to see the whole message and the reply: the answer, anything the agent did differently from what was asked, a breaking change if there was one, and the commit, files and tests.
 - A task held for you has **Accept**, **Approve** or **Deny** (see [[Agents working together]]). You can approve one once its whole text shows, with any hidden characters written out.
-- A task's menu pauses, resumes or kills its trace. **Kill all** cancels every open task.
+- A task's menu pauses, resumes or kills its trace. **Cancel all** cancels every open task.
 - **✕** removes a finished task; **Clear finished** removes them all.
 
 ## Activity (⌘⇧E)
@@ -58,7 +64,7 @@ Select text with the mouse and copy it with **⌘C**; **⌘A** selects the whole
 
 What the daemon is doing (**Live**) and what happened (**Log**): starts and stops step by step, deliveries, replies, checkpoints, links made or taken back, and each settings change, with what changed. Filter it to one agent at the top right.
 
-Notifications are only for what needs you: an error, an agent that failed or is blocked, a task waiting for you. They show at the bottom right of the window (**⌘⇧O** moves the keyboard to them), or as your system's notifications while the app is behind. Everything else is here.
+Notifications are only for what needs you: an error, an agent that failed or is blocked, a task waiting for you. They show at the bottom right of the window (**⌘⇧O** moves the keyboard to them), or as your system's notifications while another window is in front. Everything else is here.
 
 ## Peers (⌘⇧P)
 
@@ -66,11 +72,13 @@ Notifications are only for what needs you: an error, an agent that failed or is 
 
 One row per agent, with the agents it's linked to as chips: **⇄** both ways, **→** it sends tasks to, **←** it takes tasks from. **+ Link** links it with another agent, both ways. Click a chip to make the link one way, or to unlink. Changes are written to `mesh.yaml` and apply at once.
 
+A link with an agent on another machine needs that machine's yes too. When it hasn't allowed the link yet, the row says so, shows the lines its `mesh.yaml` needs, and has a button that writes them there: **Allow it on …**. When the machine can't be asked just now, the row says that it isn't known.
+
 ## Machines (⌘⇧H)
 
 ![Machines](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/machines.webp)
 
-This computer (its platform, its isolation, its agents) and the other machines you've added over ssh. Each other machine shows whether it's linked, with **Update** and **Remove**, and **Add a project** to add one there. Adding a machine shows each step, with a progress bar for each download. On a Mac, **Permissions** shows whether agents without isolation have Screen Recording and Accessibility, and names the app to add to each list: the one that started agentyard's Rex server. It asks from inside that server, so it shows what agents really get. See [[Other machines]] and [[Isolation]].
+This computer (its platform, its isolation, its agents) and the other machines you've added over ssh. Each other machine shows whether it's linked, whose logins its agents use, and its agents, with **Add a project**, **Isolation and login**, **Update** and **Remove**. **Isolation and login** also says which folder there is yours. **Remove** first says what it deletes there (see [[Other machines|Other-machines#removing-a-machine]]). Adding a machine shows each step, with a progress bar for each download. On a Mac, **Permissions** shows whether agents without isolation have Screen Recording and Accessibility, and names the app to add to each list: the one that started agentyard's Rex server. It asks from inside that server, so it shows what agents really get. See [[Other machines]] and [[Isolation]].
 
 ## Going to an agent (⌘L)
 
@@ -78,11 +86,15 @@ This computer (its platform, its isolation, its agents) and the other machines y
 
 Running agents come first, then the ones that aren't, each in the sidebar's order. Type part of an agent's name, or of one of its windows, and press Enter: the best match comes first. Agents on other machines say which machine.
 
+## Going to a file (⌘P)
+
+With an agent on screen, **⌘P** (**Ctrl+Shift+G** on Linux and Windows) finds a file of its project by name and opens it in the [[Editor]], also for an agent on another machine. Type `name:12` to open it at line 12. The files are the ones git lists, so ignored ones aren't there.
+
 ## Commands (⌘K)
 
 ![The command palette](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/palette.webp)
 
-The actions for the agent on screen (a new shell, restart, stop, settings, remove), the pages, adding a project, an orchestrator or a machine, starting the resident agents, showing or hiding its canvas and editor, the theme, checking for updates, and **Stop agentyard…**. With an editor on screen, its commands are here too.
+The actions for the agent on screen (a new shell, restart, stop, settings, signing in again, remove), going to a file, the pages, adding a project, an orchestrator or a machine, starting the always-on agents, showing or hiding its canvas and editor, the theme, checking for updates, and **Stop agentyard…**. With an editor on screen, its commands are here too.
 
 ## The launcher (⌥⇧Space)
 
@@ -113,12 +125,14 @@ It then stops the agents, the daemon and agentyard's own Rex server, showing eac
 
 **Settings** (from **⋯** or ⌘K) edits the agent's entry in `mesh.yaml`. "Default" leaves a key unset, so the project's `.agentyard.yaml` or your mesh defaults apply. The tabs:
 
-- **Agent:** the coding agent and model, the description other agents see, extra instructions, and how it takes work: resident or started when needed, an idle timeout, how it takes new tasks, and whether each needs your approval.
-  The model starts at the coding agent's own default. Its last choice, **Choose another model…**, asks the coding agent on the agent's machine which models it can use with the login there, each time you choose it, so a login you've made since shows. OpenCode, Codex and agy answer with their own lists (agy needs you signed in); Claude Code offers its aliases (opus, sonnet, haiku). You can also type any model ID.
+- **Agent:** the coding agent and model, the description other agents see, extra instructions, and how it takes work: always on, on demand or a fresh VM for each task, an idle timeout, how it takes new tasks, and whether each needs your approval.
+  The model starts at the coding agent's own default. **Ask it** asks the coding agent on the agent's machine which models it can use with its login; **Ask again** does it once more, after a new login say. OpenCode, Codex and agy answer with their own lists (agy needs you signed in); Claude Code offers its aliases (opus, sonnet, haiku). You can also type any model ID.
 - **Isolation & login:** the sandbox, and how it logs in.
 - **Access:** the hosts it may reach, the other projects it may read, ports, and **Folders**: folders of its machine it can use, each at a path you choose inside the sandbox, read-only unless you switch it to writable. It warns when a folder holds credentials (such as `~/.ssh`) or is writable. A change applies at its next start. **SSH** lets it use keys from your SSH agent for git over SSH, without copying them in: tick the keys and list the servers (see [[Logins and credentials]]).
 - **Tools & MCP:** whether Claude asks before using a tool, the allowed tools, and MCP servers.
 - **Advanced:** CPUs and memory, the toolchains and tool layers, and the template's setup commands.
+
+**Removing an agent** (**⋯** › **Remove from agentyard…**) says which of its terminals close and what runs in them. It leaves the agent's sandbox, history and logins, unless you tick the box to delete them too; the box says how much space that frees. The project folder is never touched.
 
 Saving never restarts an agent. [[Projects and agents]] explains which changes need a restart, and the rare ones that replace the VM.
 
@@ -139,6 +153,7 @@ The app takes these before the program in the terminal does.
 | Keys (macOS) | Does |
 |---|---|
 | ⌘L | Go to an agent (type to find one of its windows too) |
+| ⌘P | Go to a file of this agent's project (Ctrl+Shift+G on Linux and Windows) |
 | ⌘K | Commands: this agent's actions, the pages, add a project or machine |
 | ⌘J | The next agent that needs you |
 | ⌘, | The app's settings |
