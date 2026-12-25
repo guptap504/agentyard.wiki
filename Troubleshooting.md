@@ -89,7 +89,7 @@ snacks.nvim decides by the terminal's name, and an agent window's terminal (Rex)
 
 ## An agent still reaches a host I took off with `egress_remove`
 
-`egress_remove` takes hosts out of the agent's `egress`. It doesn't take out what the agent can't do without: the hosts its coding agent itself needs, and the servers its SSH keys are for. `agentyard spec <project>` and the start warn when an entry has no effect, and say why. See [[Configuration]].
+`egress_remove` takes hosts out of the agent's `egress`. It doesn't take out what the agent can't do without: the hosts its coding agent itself needs, and the servers its SSH keys are for. `agentyard spec <project>` and the agent's settings in the app warn when an entry has no effect, and say why. See [[Configuration]].
 
 ## agentyard doesn't start again after I stopped it
 

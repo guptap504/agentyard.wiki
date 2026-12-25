@@ -62,7 +62,7 @@ Any key from the repo spec below (written flat, without its section), plus:
 | `approval_required` | `true`, `false` | Every task to it waits for your approval |
 | `idle_timeout` | `off` (default), a duration such as `30m` | Stop it after that long idle, only if agentyard started it for a task and you never touched it |
 | `auth` | `{ <harness>: { api_key: … } }` or `{ <harness>: { mode: … } }` | How it logs in. Unset: it reuses any login its harness has on the machine (see [[Logins and credentials]]) |
-| `egress_remove` | hosts | Hosts to take off the allowlist that your defaults and the repo add up to. It can't take away what the agent needs to work: a host its coding agent itself needs, or a server its SSH keys are for. `agentyard spec` and the start warn when an entry has no effect, and say why |
+| `egress_remove` | hosts | Hosts to take off the allowlist that your defaults and the repo add up to. It can't take away what the agent needs to work: a host its coding agent itself needs, or a server its SSH keys are for. `agentyard spec` and the agent's settings in the app warn when an entry has no effect, and say why |
 | `tabs` | `vm` (default), `host` | Whether a plain tab someone opens in the session with a Rex client becomes a sandbox shell |
 | `rex` | `host` (default), `vm` | `vm`: the project's whole Rex session runs inside its VM |
 
