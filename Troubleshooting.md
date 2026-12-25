@@ -140,6 +140,27 @@ On a Windows PC, git in a microVM agent sometimes can't read back an object it h
 - ssh must log in without a password prompt: try `ssh <host> true` in a terminal.
 - **Machines** shows the ssh error for a machine that isn't linked.
 - A machine with an older agentyard says so: **Update** it.
+- After `agentyard down` on that machine, a link doesn't start it again. Start it there.
+
+## A machine I want to remove can't be reached
+
+**Remove** offers **Try to reach it again** and **Remove here only**. The second takes it off this computer (`agentyard host remove <name> --here`); your folder on it stays, with your agents and the copies of your logins. Run the command it shows on that machine when you can. If you can't any more, replace the API keys it had at their providers.
+
+## An agent on another machine says its login ended
+
+It uses this computer's login. Sign in again on this computer, not in the agent's window, even when the coding agent's own message there says so. The agent has the new login within a minute; then ask it again.
+
+## A project's folder was moved or renamed
+
+The agent's page says that the folder isn't there any more. **Choose where it is now…** points the agent to the new place; putting the folder back works too. For a project on another machine, put it back there, or change its `path:` in the `mesh.yaml` there.
+
+## A start says it couldn't reach a server
+
+The first start in a sandbox, and the first start of a coding agent, download what they need. The message names the server. Check the network, a VPN or a firewall; agentyard tries again by itself.
+
+## A coding agent ended by itself
+
+It was quit in its window (`/exit`), or it crashed. **Start** it: it goes on with its conversation. If it ends each time, its page shows its last words.
 
 ## The app doesn't open on Linux
 
@@ -163,7 +184,9 @@ What agentyard keeps, roughly:
 | Tool layers (Go, Node, Python, Claude Code…) | `~/.agentyard/layers/` | shared by all agents |
 | An agent's state (logins, history) | `~/.agentyard/state/<project>/` | MBs |
 
-Before a template build or a VM create, agentyard checks for room (about 3 × the template for a build, 1 GB for a create) and stops with a clear message if there isn't enough. `agentyard status` has a disk line, and warns under 5 GB free.
+On a machine you added, `~/.agentyard/` is your own folder there, `~/.agentyard-<id>/`. Removing the machine deletes it.
+
+Before a template build, a VM create or installing a coding agent, agentyard checks for room (about 3 × the template for a build, 1 GB for a create). If there isn't enough, the agent's page says how much is free and how much it needs. `agentyard status` has a disk line, and warns under 5 GB free.
 
 To free space:
 

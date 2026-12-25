@@ -6,6 +6,7 @@ Your agents, `mesh.yaml`, logins and conversations are the same, and so are most
 
 - **The app starts with its defaults.** It doesn't take over the old app's theme, the sidebar's state, or which canvas and editor tabs were open. Set them once more: the theme is in **Settings** (⌘,).
 - **Your agents keep running.** The new app replaces the background daemon at its first start, and the agents carry on.
+- **After that it opens on the agent you left it on.**
 - **A project's `.agentyard.yaml` may be asked about.** What it asks for beyond what you've allowed waits for your yes, also when you start the agent yourself. See [[What an agent can change]].
 
 ## The window
@@ -17,6 +18,18 @@ Your agents, `mesh.yaml`, logins and conversations are the same, and so are most
 - **The launcher** is new: **⌥⇧Space** (Alt+Shift+Space) opens a small panel over any app, to go to an agent. Change its keys or turn it off in Settings.
 - **In Messages, the box for a new task is at the bottom**, and the newest tasks are next to it.
 - **Times** are on the 24-hour clock, and dates are in English, whatever your computer's settings.
+
+## Agents
+
+- **Adding a project** needs only its folder: **Add and start** does the rest. Everything else is under **More options**, and can be changed later.
+- **"Resident" is called "Always on".** In `mesh.yaml` it's still `lifecycle: resident`.
+- **Go to a file** with ⌘P (Ctrl+Shift+G on Linux and Windows).
+- **Removing an agent** says which terminals close, and can delete its sandbox and history too.
+
+## Other machines
+
+- **A machine you add gets a folder of your own** on it, apart from its owner's agentyard, and **Remove** deletes that folder with your agents there. Machines you added before keep `~/.agentyard`, and removing one only unlinks it.
+- **Agents there use this computer's logins**, for every harness, unless you turn it off. A machine you added before keeps what it had. See [[Other machines]].
 
 ## Links
 
