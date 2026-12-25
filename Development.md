@@ -12,7 +12,7 @@ make desktop-run     # the app on a mesh of its own, in ~/.cache/agentyard-deskt
 make desktop-down    # stops that mesh's daemon and agents
 ```
 
-The app (`desktop/`) is its own Go module, so MyGo stays out of the command line. It uses no cgo, so it builds for every platform from any of them. A development build doesn't update itself. See `desktop/README.md`, and `desktop/ui/GUIDE.md` for writing UI. The old app (`gui/`, on Wails) is still in the repository until the new one has replaced it everywhere; `make gui` builds it.
+The app (`desktop/`) is its own Go module, so MyGo stays out of the command line. It uses no cgo, so it builds for every platform from any of them. A development build doesn't update itself. See `desktop/README.md`, and `desktop/ui/GUIDE.md` for writing UI. The old app (`gui/`, on Wails) is still in the repository and goes with the release that ships the new one; `make gui` builds it.
 
 To try a build without touching your own setup, give it a home of its own: `AGENTYARD_HOME` replaces `~/.agentyard` (`mesh.yaml`, templates, state, sockets, logs), and a home of its own runs a Rex server of its own, under `$AGENTYARD_HOME/rex`. `AGENTYARD_REX_SERVER` (or `-S`) names another Rex server, for tests.
 
