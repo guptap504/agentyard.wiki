@@ -9,18 +9,17 @@
 
 ## An agent won't start
 
-**It stopped at Claude Code's first-run screens.** The first time Claude Code runs on a machine it may ask for a theme, or to log in. Open the agent and answer them once.
+**It waits for a login.** The agent's harness (Claude Code, Codex and so on) has no login on that machine that agentyard can reuse, or its login expired or was refused. The start says every place it looked in. Sign in from the dialog, or run the command it shows in a terminal on that machine: the agent starts by itself once the login is there. See [[Logins and credentials|Logins-and-credentials#when-theres-no-login]].
 
-**"Not logged in", or the login expired.** agentyard uses the login the agent's harness uses on that machine, and doesn't refresh it itself. Run the harness (`claude`, `codex`, `pi`…) once in a terminal on that machine. For another machine with no login of its own, see [[Logins and credentials]].
+**It stopped at Claude Code's first-run screens.** The first time Claude Code runs on a machine it may ask for a theme. Open the agent and answer once.
 
 **The reused login isn't found, or isn't the one you expected.** The start's credentials step, in Activity and the CLI, says what happened. `agentyard status` has a `login:` line for each login it reuses.
 
 - `reusing the host Claude login: its API key (ANTHROPIC_API_KEY in your login shell)`: it found a login, and says which kind and where. A harness takes its logins in its own order, so a key your login shell exports comes before Claude Code's sign-in, as it does for `claude` itself. Remove the variable from your shell, or set `auth` in mesh.yaml.
-- `no <home>/.codex/auth.json (sign in with codex on this machine once)`, or the like: the harness has no login on this machine that agentyard can find. Log in with the harness once, and start the agent again. A login made after the agent's first start is picked up at its next start.
-- `default: no fresh host Codex login, so sign in once in the agent's pane…` (agy, Codex, Copilot CLI, pi): the host had none when the agent started, so the agent signs in itself. Once it has, it keeps its own login. To reuse the host's login after all, log in on the host and set `auth: { codex: { mode: reuse } }`.
+- `No Codex login was found on this Mac`, or the like, with the places it looked in: the harness has no login there. If you know you're signed in, compare those places with where your harness keeps its login: a variable such as `CODEX_HOME` set only in one terminal isn't seen. **Look again** checks at once.
+- An agent that signed in in its own window keeps that login. To reuse the machine's login after all, sign in on the machine and set `auth: { codex: { mode: reuse } }`.
 - `the host Claude Code uses Amazon Bedrock …` or `… can't be reused`: the harness has a login agentyard can't swap in (a cloud provider, a gateway, a token of the wrong kind). The message says what to use instead: an `api_key`, `mode: login`, or for Claude Code `isolation: none`.
-- `no Claude login to reuse here … Claude asks you to log in once in its window`: an unisolated agent with nothing to reuse logs in in its own window.
-- A key that a startup file in your **project folder** exports (an `.envrc`, say) isn't a login: logins are read from your login shell in your home folder, and on Windows from your user variables.
+- A key that a startup file in your **project folder** exports (an `.envrc`, say) isn't a login: logins are read from your login shell in your home folder, and on Windows from your user variables (one you set with `setx` is seen without restarting anything).
 
 **Claude exits at once on a restart.** A restart continues the agent's last conversation (`claude --continue`). If Claude can't continue it and exits, agentyard starts the agent again with a new conversation, once, and says so in Activity. The old conversation stays in Claude's history (`claude --resume`). When a launch dies before it's ready, the error shows the last lines of its window.
 
@@ -31,6 +30,10 @@
 **"Belongs to another agentyard home".** A sandbox this home would use has the name of one another home made. Each home but the default one starts its sandboxes' names with its own prefix, so this happens only with sandboxes made by an agentyard before v0.6.1, which used no prefix. Run `agentyard clean` in the home the message names, or remove the agent there.
 
 **Something else failed** (smolvm busy, Rex unreachable, a VM that didn't boot). It's retried after 30 s, 1 min, 2 min, then every 5 min. **Restart** tries at once.
+
+**It started without what the project's `.agentyard.yaml` asks for.** That waits for your yes: **Review…** on the agent's page, or `agentyard approve <project>`. See [[What an agent can change]].
+
+**"Free usage limit reached" in OpenCode.** That's OpenCode's own limit on its free models. See [[OpenCode|OpenCode#free-models]].
 
 ## An agent is "blocked"
 
@@ -78,11 +81,19 @@ Each start reads the shell's environment in the agent's folder (see [[Projects a
 
 ## Icons show as boxes in the terminal
 
-Nerd Font icons (nvim's file icons, prompts, powerline) need a Nerd Font installed on your computer, such as Symbols Nerd Font Mono. The app serves it to the terminal itself.
+Nerd Font icons (nvim's file icons, prompts, powerline) need a Nerd Font installed on your computer, such as Symbols Nerd Font Mono. The app finds it and uses it for those characters.
 
 ## Neovim says the terminal doesn't support kitty graphics
 
 snacks.nvim decides by the terminal's name, and an agent window's terminal (Rex) calls itself `rex`, which snacks doesn't know. Every window sets `SNACKS_KITTY=1`, snacks' own switch for that, so its images use the kitty graphics protocol, which the app's terminal and kitty (`agentyard attach`) draw. Set `SNACKS_KITTY` yourself to override it. Other image plugins that pick a backend from `KITTY_WINDOW_ID` or `TERM` see `TERM_PROGRAM=rex`: tell them to use kitty's protocol.
+
+## An agent still reaches a host I took off with `egress_remove`
+
+`egress_remove` takes hosts out of the agent's `egress`. It doesn't take out what the agent can't do without: the hosts its coding agent itself needs, and the servers its SSH keys are for. `agentyard spec <project>` and the start warn when an entry has no effect, and say why. See [[Configuration]].
+
+## agentyard doesn't start again after I stopped it
+
+That's on purpose: after `agentyard down`, or **Stop agentyard…**, it stays stopped until you start it. Press **Start agentyard** in the app, or run `agentyard up`. A machine you stopped over ssh isn't started by the link from this one either: run `agentyard up` there.
 
 ## `agentyard open` doesn't show the session
 
@@ -102,9 +113,11 @@ The server keeps that app across daemon restarts. To change it, run `agentyard d
 
 If it's listed and switched on but still off, you've probably updated the app since: remove its entry with **−** in each list and add it again. See [[Isolation]].
 
-## The canvas is blank on Windows
+## The canvas doesn't show
 
-In agentyard 0.5.6 and earlier, an agent's canvas tab stayed blank on Windows. Update the app: newer versions serve the canvas's frame on Windows too. If it's still blank, update the Microsoft Edge WebView2 Runtime (it usually updates itself): the fix needs version 1.0.2365.46 or later.
+**It says it needs a web view.** Install what it names: WebKitGTK 6.0 on Linux (`sudo apt install libwebkitgtk-6.0-4` on Debian and Ubuntu), or Microsoft's WebView2 Runtime on Windows (`winget install Microsoft.EdgeWebView2Runtime`). Then quit the app and open it again. Agents keep running.
+
+**It stopped, or stays blank.** Press **Open it again**, or close the tab (⌘W) and open it from the agent's **⋯** menu. The drawing is safe in its file.
 
 ## Windows keep popping up on Windows
 
@@ -128,7 +141,13 @@ On a Windows PC, git in a microVM agent sometimes can't read back an object it h
 - **Machines** shows the ssh error for a machine that isn't linked.
 - A machine with an older agentyard says so: **Update** it.
 
+## The app doesn't open on Linux
+
+If it says it needs GTK 4.14 or later, install GTK 4 from your distribution (`sudo apt install libgtk-4-1`, `sudo dnf install gtk4`). A distribution whose GTK is older can't run the app. The command line and the daemon don't need GTK, so agents run there, and you can reach them from an app on another machine.
+
 ## The app won't update
+
+**From 0.8.5 or earlier**, install the new version once by hand: see [[Install|Install#from-085-or-earlier]].
 
 On macOS, move `agentyard.app` out of Downloads (to Applications) first: macOS runs a downloaded app from a read-only copy. A build from source doesn't update itself.
 
