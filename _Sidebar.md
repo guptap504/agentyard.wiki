@@ -4,6 +4,7 @@
 - [[Install]]
 - [[Quick start]]
 - [[The app]]
+- [[What's different from the old app|Whats-different-from-the-old-app]]
 
 **How it works**
 - [[Projects and agents]]
