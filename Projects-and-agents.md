@@ -2,7 +2,11 @@ An **agent** is a coding agent (Claude Code, or agy) bound to one project folder
 
 **One folder, one agent.** A folder that's already a project can't be added again, from the app, the command line or an orchestrator: agentyard says which project it is.
 
-**Names are unique in a home.** No two agents in one agentyard home may share a name. Two homes on one machine may each have an `api`: an agent's sandbox is named after it, and every home but the default one (`~/.agentyard`) starts its sandboxes' names with its own short prefix, so `api` runs in `api-agent` there and in, say, `ay3f9c2a-api-agent` in `$AGENTYARD_HOME`. The same goes for your own folder on another machine (see [[Other machines|Other-machines#your-own-folder-there]]). The same name on two different machines is fine too: `api` and `api@devbox` are told apart.
+**Names are unique in a home.** No two agents in one agentyard home may share a name. Two homes on one machine may each have an `api`: an agent's sandbox is named after it, and every home but the default one (`~/.agentyard`) starts its sandboxes' names with its own short prefix, so `api` runs in `api-agent` there and in, say, `ay3f9c2a-api-agent` in `$AGENTYARD_HOME`. The same goes for your own folder on another machine (see [[Other machines|Other-machines#your-own-folder-there]]).
+
+**Machines may repeat names.** An agent's name is its own machine's: `api` is always this computer's, and `api@devbox` is another machine's, in `mesh.yaml`, in every command and in the app. A bare name still works in a command while only one machine has it; with two, agentyard says which to write. A machine can't have the name of an agent. A new agent can't be called `mesh`, or have two dashes in a row in its name.
+
+This is since 0.9.1. **Update** a machine from [[Machines|Other-machines]] to list agents that 0.9.0 left out because their names were taken here. 0.9.0 can't read a `mesh.yaml` that lists two agents of one name.
 
 ## Two config files
 

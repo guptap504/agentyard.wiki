@@ -68,7 +68,7 @@ Once a machine is linked, **Add a project** has a **Machine** row (also **+** on
 - The folder browser lists that machine's folders, git repositories first.
 - Its toolchains come from the files there, and the isolation choices are that machine's.
 - Its login is this computer's by default (see [[Logins and credentials|Logins-and-credentials#agents-on-other-machines]]).
-- The project goes in that machine's `mesh.yaml`, and `name: { host: devbox }` goes in this one's, so it shows here as `name@devbox`.
+- The project goes in that machine's `mesh.yaml`, and `name: { host: devbox }` goes in this one's, so it shows here as `name@devbox`. If another entry here already has that name, it's written `name@devbox: {}`.
 
 Start, stop, restart, settings, remove and the terminal all work from here. The terminal is agentyard's own Rex server on that machine, reached over ssh. When the connection drops, its window says so and comes back by itself, and the agent works on meanwhile. When this computer runs Windows, its terminals to one machine share one ssh connection.
 

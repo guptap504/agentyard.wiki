@@ -88,9 +88,17 @@ This computer (its platform, its isolation, its agents) and the other machines y
 
 Running agents come first, then the ones that aren't, each in the sidebar's order. Type part of an agent's name, or of one of its windows, and press Enter: the best match comes first. Agents on other machines say which machine.
 
-## Going to a file (⌘P)
+## Finding a file (⌘P)
 
 With an agent on screen, **⌘P** (**Ctrl+Shift+G** on Linux and Windows) finds a file of its project by name and opens it in the [[Editor]], also for an agent on another machine. Type `name:12` to open it at line 12. The files are the ones git lists, so ignored ones aren't there.
+
+## Finding a text in the files (⌘⇧F)
+
+With an agent on screen, **⌘⇧F** (**Ctrl+Shift+R** on Linux and Windows) lists the lines of its project that have a text, as you type. ↑ and ↓ move, and Enter opens the file at that line with the match selected. It's also **Find in Files…** in the **Go** menu and in the commands.
+
+- **What it finds:** plain text. Capitals count only when you type one. The buttons in the list make capitals always count (**Aa**, ⌥⌘C), find whole words only (**Word**, ⌥⌘W) or take a regular expression (**.\***, ⌥⌘R), in Go's syntax. On Linux and Windows they're Alt+C, Alt+W and Alt+R.
+- **Where it looks:** in the files ⌘P lists, so not in ignored ones. Files over 12 MB, and those that aren't UTF-8 text, are left out. It shows 300 lines at most; type more to narrow them.
+- **On another machine** the search runs there. A machine with 0.9.0 says to update it in Machines first.
 
 ## Commands (⌘K)
 
@@ -155,7 +163,8 @@ The app takes these before the program in the terminal does.
 | Keys (macOS) | Does |
 |---|---|
 | ⌘L | Go to an agent (type to find one of its windows too) |
-| ⌘P | Go to a file of this agent's project (Ctrl+Shift+G on Linux and Windows) |
+| ⌘P | Find a file of this agent's project by its name (Ctrl+Shift+G on Linux and Windows) |
+| ⌘⇧F | Find a text in this agent's project's files (Ctrl+Shift+R on Linux and Windows) |
 | ⌘K | Commands: this agent's actions, the pages, add a project or machine |
 | ⌘J | The next agent that needs you |
 | ⌘, | The app's settings |
@@ -170,6 +179,7 @@ The app takes these before the program in the terminal does.
 | ⌘T | A new shell where the agent runs |
 | ⌘W | Close the shell, the canvas (its drawing stays) or the editor's file (the agent's own window stays) |
 | ⌘F | Find in the window, its history too |
+| ⌘+, ⌘-, ⌘0 | Text larger, smaller, the usual size, in terminals, the editor and changes (Ctrl+Shift+=, Ctrl+Shift+-, Ctrl+Shift+0 on Linux and Windows). On the canvas they zoom the drawing |
 | ⌘-click | Open a link in your browser |
 | Enter | On a stopped agent's page: start it |
 | ⌘N | Add a project |

@@ -66,7 +66,7 @@ e2e/down.sh                        # stop everything and delete the e2e VMs
 
 ### Starting a process
 
-Every child process starts through `internal/proc` (`proc.Command`, `proc.CommandContext`, `proc.Hide`). A guard test, `internal/proc/guard_test.go`, fails on any other `exec.Command`, `exec.CommandContext`, `exec.Cmd{}`, `os.StartProcess`, `syscall.StartProcess` or `syscall.ForkExec` outside `internal/proc/proc.go`.
+Every child process starts through `internal/sys` (`sys.Command`, `sys.CommandContext`, `sys.Hide`). A guard test, `internal/sys/guard_test.go`, fails on any other `exec.Command`, `exec.CommandContext`, `exec.Cmd{}`, `os.StartProcess`, `syscall.StartProcess` or `syscall.ForkExec` outside `internal/sys/proc.go`.
 
 The rule, on Windows: a child gets `CREATE_NO_WINDOW` only when the process starting it has no console (`GetConsoleCP` fails: the app, a detached daemon). A process with a console (a terminal, a ConPTY pane, the daemon's hidden console) passes it down, so `agentyard attach`, a guest launch in an agent's window and a harness's login stay interactive. Flags a call site already set are kept. The daemon starts with `CREATE_NO_WINDOW`, not `DETACHED_PROCESS`, so it has a hidden console its children share; a detached daemon had none, and each console program it ran opened a window of its own.
 
@@ -111,7 +111,8 @@ Every download also carries agentyard's builds for the machines and VMs it sets 
 |---|---|
 | `cmd/agentyard` | The one binary: the CLI, the daemon, and the `guest` half that runs inside sandboxes |
 | `internal/cli` | The commands. Tests run them with no terminal, home or daemon; golden files in `testdata/`. `uninstall.go` holds the one stop that `down`, the app's Stop agentyard… and the Windows uninstaller share |
-| `internal/proc` | Starting child processes (hidden on Windows when there's no console) |
+| `internal/sys` | What differs between systems: starting child processes (hidden on Windows when there's no console), file locks, atomic writes, named pipes, consoles, free memory |
+| `internal/testkit` | What the tests share |
 | `internal/config`, `internal/spec`, `internal/detect` | The two config files (positioned errors, comment-preserving edits), each agent's resolved spec, template and spawn plan, and toolchain detection |
 | `internal/daemon`, `internal/broker` | The daemon: drivers wired into the broker, which holds tasks, delivery, spawn and recovery, stops and persistence. `internal/broker/savedtabs.go` records an agent's tabs and reopens them |
 | `internal/driver/…` | The sandboxes (smolvm, gVisor, containers, the host) and Rex, with scripted fakes for tests. `internal/driver/rex/own.go` supervises agentyard's own Rex server, and `outage.go` holds the one shared wait while it's down |
@@ -126,5 +127,5 @@ Every download also carries agentyard's builds for the machines and VMs it sets 
 | `internal/signin` | What to say and do when an agent has no login to start with |
 | `internal/vcs`, `internal/gitsafe`, `internal/projectfs` | The app's git and files in a project's folder, where nothing the repo names is run |
 | `desktop/` | The desktop app, on MyGo: `core/` (the app without a screen), `native/` (the system), `ui/` (a package per feature), `term/` (the terminal on Ghostty's library), `web/` (the canvas's web view), `packaging/` |
-| `e2e/`, `skeleton/` | The end-to-end harness, and the walking skeleton it grew from |
+| `e2e/` | The end-to-end harness |
 | `site/` | The landing page. A push to `main` that changes it publishes it |
