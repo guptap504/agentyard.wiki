@@ -1,4 +1,4 @@
-The desktop app was rewritten after 0.8.5. The old one was a web page in a window. The new one draws its interface itself, natively, on the graphics card. Only the [[Canvas]] is still a web page.
+The desktop app was rewritten after 0.8.5. The old one was a web page in a window. The new one draws its interface itself, natively, on the graphics card. Only the [[Canvas]] is still a web page. The old app's code was removed from the repository with 0.9.0.
 
 Your agents, `mesh.yaml`, logins and conversations are the same, and so are most of the pages and shortcuts. This page lists what you may notice. To get the new version from 0.8.5 or earlier, [install it once by hand](Install#from-085-or-earlier).
 
@@ -14,6 +14,7 @@ Your agents, `mesh.yaml`, logins and conversations are the same, and so are most
 - **On a Mac, closing the window keeps the app running**, as Mac apps do: its icon stays in the Dock, and a click on it brings the window back. **⌘Q** quits. On Linux and Windows, closing the window quits the app. Agents keep running either way.
 - **Quitting asks about unsaved files** in the editor. After a crash, the app offers your unsaved text back.
 - **On Linux and Windows the menu bar is hidden** until you press **Alt** or **F10**.
+- **A key for the keyboard alone** is new: **⌘⇧S** (Ctrl+Shift+S) takes the keyboard from a terminal or the editor to the sidebar and the header, and back.
 - **Settings** (⌘, or Ctrl+Shift+,) is new: appearance, keeping the computer awake while agents work, updates and the launcher.
 - **The launcher** is new: **⌥⇧Space** (Alt+Shift+Space) opens a small panel over any app, to go to an agent. Change its keys or turn it off in Settings.
 - **In Messages, the box for a new task is at the bottom**, and the newest tasks are next to it.

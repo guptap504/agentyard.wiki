@@ -11,7 +11,7 @@ The editor is the app's own, drawn natively like the rest of it. The files in th
 - **Where you are:** a line under the tabs names the folders the file is in, and the function, method or type the caret is in. Click a folder to show it in the tree. What the caret is in is read from the indentation and the first words of the lines above it, so it's right for code that's indented tidily, and may be missing or wrong for other code.
 - **Editing:** line numbers, folding, bracket matching, several cursors (⌘D adds the next match), undo, and find and replace (⌘F). ⌘/ comments a line on a Mac, Ctrl+/ elsewhere. **Wrap long lines** is in the ⋯ menu.
 - **Colours** for the common languages and file formats (Go, JavaScript, TypeScript, Python, Rust, Java, C and C++, Ruby, PHP, Swift, shell, PowerShell, JSON, YAML, TOML, Markdown, HTML, CSS, SQL, Dockerfiles and more). The editor has colours of its own, for light and for dark; terminals keep theirs. A name is bold where it's defined. In code, brackets are coloured by how deep they nest.
-- **Tab indents as the file does:** with tabs or spaces, and as many, as its own lines use. The editor reads that once, when it opens the file.
+- **Tab indents as the file does:** with tabs or spaces, and as many, as its own lines use. The editor reads that once, when it opens the file. Tab never leaves the text: **⌘⇧S** (Ctrl+Shift+S) takes the keyboard to the sidebar and the header.
 - **A minimap**, the file drawn small beside its text, is off at first. **Minimap** in the ⋯ menu, or in ⌘K, turns it on, and the app remembers it. A narrow editor leaves it out.
 - **What you've changed** since the last commit is marked beside the lines.
 - **Markdown** has a preview: **Preview the Markdown** in the ⋯ menu.

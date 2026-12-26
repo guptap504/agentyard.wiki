@@ -126,7 +126,5 @@ Every download also carries agentyard's builds for the machines and VMs it sets 
 | `internal/signin` | What to say and do when an agent has no login to start with |
 | `internal/vcs`, `internal/gitsafe`, `internal/projectfs` | The app's git and files in a project's folder, where nothing the repo names is run |
 | `desktop/` | The desktop app, on MyGo: `core/` (the app without a screen), `native/` (the system), `ui/` (a package per feature), `term/` (the terminal on Ghostty's library), `web/` (the canvas's web view), `packaging/` |
-| `gui/` | The old app, on Wails v3 and React |
 | `e2e/`, `skeleton/` | The end-to-end harness, and the walking skeleton it grew from |
 | `site/` | The landing page. A push to `main` that changes it publishes it |
-| `scripts/`, `tools/release` | The old app's release build and manifest |

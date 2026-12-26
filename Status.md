@@ -38,14 +38,14 @@ The table is from earlier versions. **With the new app,** all six harnesses were
 | A Linux server added over ssh, with this computer's logins | ✓ (on a second, small server: Claude Code only) | not tried | ✓ |
 | A Windows PC added over ssh | not tried | not on Windows | ✓ Claude Code, once |
 
-The tests drive the real app on a desktop that draws no window. On a real screen it was used by hand on macOS, and tried with its real windows on Windows. On Windows the last full round ran before the release's last fixes.
+The tests drive the real app on a desktop that draws no window. On a real screen it was used by hand on macOS, and tried with its real windows on Windows. On Windows the last full round ran a day before the release: the last fixes to the keyboard and to narrow windows, and the new key ⌘⇧S (Ctrl+Shift+S), weren't tried there by clicks, nor the key on Linux.
 
-With real logins: Claude Code, agy, Codex and Copilot CLI answered on macOS, without isolation and in a microVM, and OpenCode with a paid model; Claude Code answered once on a server, with this computer's login.
+With real logins: Claude Code, agy, Codex and Copilot CLI answered on macOS, without isolation and in a microVM, and OpenCode with a paid model. On two Linux servers, with this computer's logins, Claude Code, agy, Codex, Copilot CLI and OpenCode (a paid model) answered. pi wasn't tried with a real login.
 
 These haven't been tried with this version, or not at all:
 
 - **Sandboxes:** microVMs on Windows; dev containers anywhere; gVisor on a machine added over ssh.
-- **Logins:** real logins on Windows, and agy's reused login there; on servers, real logins for the harnesses other than Claude Code; an answer from one of OpenCode's free models inside a microVM (their limit was reached each time).
+- **Logins:** real logins on Windows, and agy's reused login there; pi with a real login anywhere; an answer from one of OpenCode's free models inside a microVM (their limit was reached each time).
 - **Windows:** random use on its real windows (it ran for an hour on the windowless desktop); the question the uninstaller asks; other display scalings; a real power-off; projects made to attack the machine.
 - **Other machines:** a terminal from a Windows PC to a real ssh server while the network drops (tried with a stand-in for the server); a Windows PC as the other machine with any harness but Claude Code; OpenCode's tasks on a server.
 - **Approving what a project's `.agentyard.yaml` asks for** was tried on macOS without isolation, not on Linux, on Windows or for an agent on another machine.

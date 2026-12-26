@@ -8,6 +8,7 @@ The agents in the pictures, and what they say, are made up.
 - **The top bar** has five buttons at the right, one per page: **Agents**, **Messages**, **Activity**, **Peers** and **Machines**.
 - **An agent's page** is its terminals, as tabs.
 - **The menu bar** is macOS's own on a Mac. On Linux and Windows it's hidden: **Alt** or **F10** shows it.
+- **By keyboard alone:** a terminal and the editor keep Tab for themselves. **⌘⇧S** takes the keyboard to the sidebar's button, from where Tab goes through the sidebar and the header; the same key gives it back. It's also **Keyboard to the Sidebar and Header** in the Go menu, and in ⌘K.
 
 **Closing the window** on a Mac leaves the app running: click its Dock icon to bring the window back, and hold it for a list of the agents. On Linux and Windows it quits the app. Quitting asks first when a file in the editor has unsaved changes. Agents keep running in every case. The app opens on the agent you left it on.
 
@@ -159,6 +160,7 @@ The app takes these before the program in the terminal does.
 | ⌘J | The next agent that needs you |
 | ⌘, | The app's settings |
 | ⌘⇧O | The notifications in the window's corner: again for the one before, Tab for their buttons, Esc closes one |
+| ⌘⇧S | The keyboard to the sidebar and the header, from a terminal or the editor (which keep Tab for themselves): Tab and Shift+Tab go through the buttons, and the key again goes back. It doesn't save: that's ⌘S |
 | ⌘↓, ⌘↑ | Next, previous agent |
 | ⌘⌫ | Back to the agent or page you were on before, as it is now (it doesn't step between one agent's tabs: ⌘→ and ⌘← do) |
 | ⌘B | Show or hide the sidebar |
