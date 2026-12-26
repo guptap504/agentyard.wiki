@@ -38,7 +38,7 @@ The table is from earlier versions. **With the new app,** all six harnesses were
 | A Linux server added over ssh, with this computer's logins | ✓ (on a second, small server: Claude Code only) | not tried | ✓ |
 | A Windows PC added over ssh | not tried | not on Windows | ✓ Claude Code, once |
 
-The tests drive the real app on a desktop that draws no window. On a real screen it was used by hand on macOS, and tried with its real windows on Windows. On Windows the last full round ran a day before the release: the last fixes to the keyboard and to narrow windows, and the new key ⌘⇧S (Ctrl+Shift+S), weren't tried there by clicks, nor the key on Linux.
+The tests drive the real app on a desktop that draws no window. On a real screen it was used by hand on macOS, and tried with its real windows on Windows. On Windows the last full round ran a day before the release: the last fixes to the keyboard and to narrow windows, and the new key ⌘⇧S (Ctrl+Shift+S), weren't tried there by clicks. The key was, on macOS and Linux.
 
 With real logins: Claude Code, agy, Codex and Copilot CLI answered on macOS, without isolation and in a microVM, and OpenCode with a paid model. On two Linux servers, with this computer's logins, Claude Code, agy, Codex, Copilot CLI and OpenCode (a paid model) answered. pi wasn't tried with a real login.
 
