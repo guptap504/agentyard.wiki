@@ -187,4 +187,4 @@ With no isolation, an agent uses your SSH keys and settings directly, so there's
 
 ## The first start on a new machine
 
-Claude Code may stop at its own first-run screen (the theme) the first time it runs on a machine. Answer it once in the agent's terminal; its state keeps the answer.
+Claude Code may stop at its own first-run screens the first time it runs on a machine: a theme, whether it trusts the folder, whether auto mode should be its default. The agent shows **blocked** until you've answered in its terminal; its state keeps the answers.

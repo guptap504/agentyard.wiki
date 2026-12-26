@@ -25,6 +25,8 @@ Your agents, `mesh.yaml`, logins and conversations are the same, and so are most
 - **"Resident" is called "Always on".** In `mesh.yaml` it's still `lifecycle: resident`.
 - **Go to a file** with ⌘P (Ctrl+Shift+G on Linux and Windows).
 - **Removing an agent** says which terminals close, and can delete its sandbox and history too.
+- **A coding agent that asks something as it starts** shows as blocked, not as a failed start.
+- **Claude Code without isolation no longer takes over `claude-cli://` links.** They stay with the Claude Code you start yourself.
 
 ## Other machines
 
@@ -39,6 +41,8 @@ Your agents, `mesh.yaml`, logins and conversations are the same, and so are most
 
 - It's the app's own editor now. The keys are nearly the same: the **⋯** menu beside the file tabs lists them.
 - It has a Markdown preview, marks for the lines you've changed since the last commit, and line wrapping.
+- It has colours of its own, brackets coloured by how deep they nest, an icon for each kind of file, and a line above the text that says which folder and function you're in. A minimap can be turned on in its **⋯** menu.
+- **Tab indents as the file does**, with tabs or spaces as its own lines use. The status bar says which, and how the lines end.
 
 ## The git pane
 

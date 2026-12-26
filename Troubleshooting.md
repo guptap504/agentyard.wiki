@@ -11,7 +11,7 @@
 
 **It waits for a login.** The agent's harness (Claude Code, Codex and so on) has no login on that machine that agentyard can reuse, or its login expired or was refused. The start says every place it looked in. Sign in from the dialog, or run the command it shows in a terminal on that machine: the agent starts by itself once the login is there. See [[Logins and credentials|Logins-and-credentials#when-theres-no-login]].
 
-**It stopped at Claude Code's first-run screens.** The first time Claude Code runs on a machine it may ask for a theme. Open the agent and answer once.
+**It's blocked as it starts.** The coding agent asks something in its window before it's up: the first time Claude Code runs on a machine it may ask for a theme, whether it trusts the folder, or whether auto mode should be its default. The agent shows **blocked**. Open it and answer; tasks wait until you have.
 
 **The reused login isn't found, or isn't the one you expected.** The start's credentials step, in Activity and the CLI, says what happened. `agentyard status` has a `login:` line for each login it reuses.
 
@@ -41,7 +41,9 @@ Its coding agent says it's waiting for you: a permission prompt, a question or a
 
 ## An agent shows idle, but its window asks something
 
-agentyard takes an agent's state from the coding agent's own hooks and status, never from its screen. A coding agent that shows a screen without saying so (a sign-in, a trust question, an update notice) reads as idle, and a task sent to it then is typed into that screen. Answer the screen in its window, and send the task again if it went in there.
+agentyard takes an agent's state from the coding agent's own hooks and status, never from its screen. A question the coding agent reports shows as blocked, at its start too. One it shows without saying so (an update notice in the middle of work, say) reads as idle, and a task sent to it then is typed into that screen. Answer the screen in its window, and send the task again if it went in there.
+
+A menu you open yourself in its window (`/model`, `/permissions`, `/resume`) doesn't show as blocked. Close it when you're done: a task that arrives while it's open may be typed into the menu, and fail.
 
 ## gVisor doesn't start
 
@@ -56,6 +58,16 @@ If gVisor still doesn't start, setup now prints gVisor's own error. Before, it p
     sudo apparmor_parser -R /etc/apparmor.d/smolmesh-runsc && sudo rm /etc/apparmor.d/smolmesh-runsc && sudo install -m 644 … && sudo apparmor_parser -r /etc/apparmor.d/agentyard-runsc
 
 Then run `agentyard daemon restart`.
+
+## A start says there's too little memory for a microVM
+
+Building a template needs a microVM of its own. Before it starts one, agentyard checks that the memory is there, and says how much is free when it isn't. Stop something on that machine, or choose another isolation in the agent's settings. The agent starts by itself once there's room.
+
+Where agentyard runs under a memory limit (in a container, or a systemd slice), the limit is what counts, and the message says so. Memory that only holds files read lately counts as free.
+
+## Linux still says the account isn't in the `kvm` group
+
+A group you join applies to logins made after it. The app says so: log out of the machine everywhere (ssh sessions too), or restart it, and log in again. Then press **Check again**, or run `agentyard setup`.
 
 ## A task doesn't arrive
 
@@ -140,6 +152,7 @@ On a Windows PC, git in a microVM agent sometimes can't read back an object it h
 - ssh must log in without a password prompt: try `ssh <host> true` in a terminal.
 - **Machines** shows the ssh error for a machine that isn't linked.
 - A machine with an older agentyard says so: **Update** it.
+- A Windows PC answers in plain words: when a program is missing there, the message names it.
 - After `agentyard down` on that machine, a link doesn't start it again. Start it there.
 
 ## A machine I want to remove can't be reached

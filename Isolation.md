@@ -24,7 +24,7 @@ In the app, the choice is a set of cards (Add a project › Isolation & login, a
 
 The default on a Mac with Apple silicon, and on Linux with `/dev/kvm`. Each agent's VM is about 0.6 GB on disk, growing with what the agent installs; agents with the same toolchain share a template. A shell you open (⌘T) is a login shell in the VM, as the `agent` user, in `/workspace`.
 
-**Linux, no access to `/dev/kvm`?** The app shows the admin step, for example `sudo usermod -aG kvm $USER`, with a **Copy** button. Run it, log out and back in, then press **Check again**.
+**Linux, no access to `/dev/kvm`?** The app shows the admin step, for example `sudo usermod -aG kvm $USER`, with a **Copy** button. Run it, log out and back in, then press **Check again**. If the account is in the group but logged in before it joined, the app says that instead of the command: log out of the machine everywhere, or restart it, and log in again.
 
 **Windows, no microVMs?** smolvm needs the Windows Hypervisor Platform, and Developer Mode for the Linux files it unpacks, links and all. The app shows one command for both. Run it in a Command Prompt opened with **Run as administrator**, restart Windows, then press **Check again**.
 
@@ -80,7 +80,7 @@ When the machine has no sandbox, or you pick `isolation: none`, the agent's harn
 - every start, the add dialog and the Agents page say that it isn't isolated, and why;
 - where an admin step would give it a sandbox, the Agents page shows that step.
 
-Even unisolated, an agent's harness runs with its own config folder and a placeholder, and agentyard's swap proxy puts the real token in on its way to the provider. Claude Code is the exception: unisolated, it's your own Claude Code, and uses its own sign-in when it has one (see [[Logins and credentials]]).
+Even unisolated, an agent's harness runs with its own config folder and a placeholder, and agentyard's swap proxy puts the real token in on its way to the provider. Claude Code is the exception: unisolated, it's your own Claude Code, and uses its own sign-in when it has one (see [[Logins and credentials]]). An agent's Claude Code doesn't make itself the program that opens `claude-cli://` links, though: that stays with the Claude Code you start yourself.
 
 Not available without a sandbox: `rex: vm`, orchestrators and ephemeral workers.
 

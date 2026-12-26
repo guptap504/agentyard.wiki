@@ -25,11 +25,12 @@ Every agent, as a card per machine, with its description and state. **Start the 
 - **+** on the tab bar, or **⌘T**, opens a **shell in the same sandbox**, as the `agent` user in `/workspace`. **⌘W**, or a middle click on its tab, closes it. Drag a tab to move it. **⌘1–9** picks a tab; **⌘→** and **⌘←** step through them.
 - Every tab is a terminal in the project's Rex session, on agentyard's own Rex server. Quitting the app closes nothing, and the tabs are where you left them when you open it again. You can also open the same session in a terminal such as kitty or Ghostty with `agentyard attach`.
 - When the agent stops and starts again, its tabs come back as they were: the same order and names, the same tab in focus, each in its folder. A tab that ran a command comes back as a shell that says what ran there (see [[Projects and agents|Projects-and-agents#tabs-come-back]]).
-- The two icons at the top right open its [[Canvas]] and [[Editor]]. **⋯** has them too, with **Restart**, **Stop**, **Settings**, **Sign in again…** and **Remove from agentyard…**.
+- The two icons at the top right open its [[Canvas]] and [[Editor]]. The editor shows the project's files with an icon each, colours code, and has the project's git changes. **⋯** has them too, with **Restart**, **Stop**, **Settings**, **Sign in again…** and **Remove from agentyard…**.
 - When you change an agent's settings while it runs, a note above the terminal says what changed and whether a restart applies it.
 - **Before a start, the app may ask you something:** how to sign in, when its coding agent has no login here (see [[Logins and credentials|Logins-and-credentials#when-theres-no-login]]), or whether to allow what the project's `.agentyard.yaml` asks for (see [[What an agent can change]]).
 - While an agent starts, its page shows each step. A download has a progress bar: with how much is done when its size is known, and moving without a percentage when it isn't (a VM image pull, a template build).
 - **You can type before the window is ready.** It arrives once the window is there. If some keys may not have arrived, a line says so and offers **Type them again**. When the coding agent may be asking something as it opens (whether to trust the folder, say), keys from the first moment aren't sent, so they can't answer it by accident.
+- **When the coding agent asks something as it starts** (a theme, whether it trusts the folder, Claude Code's question about auto mode), the agent shows **blocked** and counts among those that need you. Answer it in its window; tasks wait until you have. A menu you open yourself there, such as `/model`, isn't reported to you as blocked.
 - **When a start can't go on, the page says why once, and what to do:**
   - *Its folder isn't there any more.* Choose **Choose where it is now…**, or put the folder back and it starts by itself.
   - *Not enough disk space.* It says how much is free and how much the start needs.
@@ -125,7 +126,7 @@ It then stops the agents, the daemon and agentyard's own Rex server, showing eac
 
 **Settings** (from **⋯** or ⌘K) edits the agent's entry in `mesh.yaml`. "Default" leaves a key unset, so the project's `.agentyard.yaml` or your mesh defaults apply. The tabs:
 
-- **Agent:** the coding agent and model, the description other agents see, extra instructions, and how it takes work: always on, on demand or a fresh VM for each task, an idle timeout, how it takes new tasks, and whether each needs your approval.
+- **Agent:** the coding agent and model, the description other agents see, extra instructions, and how it takes work: always on (never stopped for being idle, and started by **Start the always-on agents**), on demand or a fresh VM for each task, an idle timeout, how it takes new tasks, and whether each needs your approval.
   The model starts at the coding agent's own default. **Ask it** asks the coding agent on the agent's machine which models it can use with its login; **Ask again** does it once more, after a new login say. OpenCode, Codex and agy answer with their own lists (agy needs you signed in); Claude Code offers its aliases (opus, sonnet, haiku). You can also type any model ID.
 - **Isolation & login:** the sandbox, and how it logs in.
 - **Access:** the hosts it may reach, the other projects it may read, ports, and **Folders**: folders of its machine it can use, each at a path you choose inside the sandbox, read-only unless you switch it to writable. It warns when a folder holds credentials (such as `~/.ssh`) or is writable. A change applies at its next start. **SSH** lets it use keys from your SSH agent for git over SSH, without copying them in: tick the keys and list the servers (see [[Logins and credentials]]).
@@ -140,7 +141,7 @@ Saving never restarts an agent. [[Projects and agents]] explains which changes n
 
 The app follows your computer's light or dark appearance, and switches when it does. To choose one, open **Settings** (⌘,), **Appearance** in the daemon's menu at the bottom of the sidebar, or ⌘K and type **Theme**. The choice is kept on this computer.
 
-Terminals, the editor, the canvas and the window follow the theme, including terminals already open. Programs that ask the terminal for its colors, such as bat, delta and neovim, get the new ones too. If an agent's program draws dark bars that look wrong on light, **Dark terminal in light mode** (in the same places) keeps terminals dark.
+Terminals, the editor, the canvas and the window follow the theme, including terminals already open. The editor has its own colours for code, in light and in dark. Programs that ask the terminal for its colors, such as bat, delta and neovim, get the new ones too. If an agent's program draws dark bars that look wrong on light, **Dark terminal in light mode** (in the same places) keeps terminals dark.
 
 On macOS the sidebar is frosted, like a native app's sidebar, in light or dark to match.
 
