@@ -2,16 +2,25 @@ Every project's agent has an **editor** tab you open on demand: the project's fo
 
 Open it with its icon at the top right of the agent's page, from the agent's **⋯** menu, or with **⌘K** › **Editor: show**. **⌘P** (Ctrl+Shift+G on Linux and Windows) finds a file by its name and opens it. It sits after the agent's own tab and its canvas, before the shells; **⌘→** and **⌘←** step through them. The app remembers, for each agent, whether it's open.
 
-The editor is the app's own, drawn natively like the rest of it.
+The editor is the app's own, drawn natively like the rest of it. The files in the pictures are made up.
 
-- **The folder** is on the left: folders first, then files, dotfiles included and `.git` left out. Folders load as you open them, and the tree follows the folder as it changes.
-- **Files** open as tabs above the editor. A dot marks one with unsaved changes, on its tab, in the tree, and on the editor's own tab in the header.
-- **Editing:** colours for the common languages and file formats (Go, JavaScript, TypeScript, Python, Rust, Java, C and C++, Ruby, PHP, Swift, shell, PowerShell, JSON, YAML, TOML, Markdown, HTML, CSS, SQL, Dockerfiles and more), line numbers, folding, bracket matching, several cursors (⌘D adds the next match), undo, and find and replace (⌘F). ⌘/ comments a line on a Mac, Ctrl+/ elsewhere. **Wrap long lines** is in the ⋯ menu.
+![The editor: the project's files, four open as tabs, and a Go file](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/editor.webp)
+
+- **The folder** is on the left: folders first, then files, dotfiles included and `.git` left out. Each file has an icon for its kind. Folders load as you open them, and the tree follows the folder as it changes.
+- **Files** open as tabs above the editor. A dot marks one with unsaved changes, on its tab, in the tree, and on the editor's own tab in the header. When two open files have the same name, their tabs show the folder too.
+- **Where you are:** a line under the tabs names the folders the file is in, and the function, method or type the caret is in. Click a folder to show it in the tree. What the caret is in is read from the indentation and the first words of the lines above it, so it's right for code that's indented tidily, and may be missing or wrong for other code.
+- **Editing:** line numbers, folding, bracket matching, several cursors (⌘D adds the next match), undo, and find and replace (⌘F). ⌘/ comments a line on a Mac, Ctrl+/ elsewhere. **Wrap long lines** is in the ⋯ menu.
+- **Colours** for the common languages and file formats (Go, JavaScript, TypeScript, Python, Rust, Java, C and C++, Ruby, PHP, Swift, shell, PowerShell, JSON, YAML, TOML, Markdown, HTML, CSS, SQL, Dockerfiles and more). The editor has colours of its own, for light and for dark; terminals keep theirs. A name is bold where it's defined. In code, brackets are coloured by how deep they nest.
+- **Tab indents as the file does:** with tabs or spaces, and as many, as its own lines use. The editor reads that once, when it opens the file.
+- **A minimap**, the file drawn small beside its text, is off at first. **Minimap** in the ⋯ menu, or in ⌘K, turns it on, and the app remembers it. A narrow editor leaves it out.
 - **What you've changed** since the last commit is marked beside the lines.
 - **Markdown** has a preview: **Preview the Markdown** in the ⋯ menu.
 - **Saving:** ⌘S (Ctrl+S on Linux and Windows). Closing a file, the editor or the app with unsaved changes asks first. The app also keeps a copy of unsaved text on disk: after a crash, it offers to restore it.
 - **The ⋯ menu** at the right of the file tabs has every command, with its key: save and close; undo, redo, comment and indent; find and replace, next and previous match, select every match, go to line, the matching bracket; move, copy, delete and select lines, and add cursors; fold and unfold. On Linux and Windows the app has Ctrl+Shift+K and Ctrl+Shift+L (its commands and agents), so there **Delete the line** and **Select every match** are in the menu only.
-- **The status bar** shows the language, and the line and column: click them to go to a line. It says when the text has hidden characters, which show in red.
+- **The status bar** shows the file's path and language, the line and column (click them to go to a line), what Tab indents with (`Spaces: 4`, `Tabs: 4`), how the lines end, and whether the file is saved. It says when the text has hidden characters, which show in red.
+
+![The editor in light mode: a Python file, with the class and method the caret is in above the text](https://raw.githubusercontent.com/wiki/guptap504/agentyard/images/editor-light.webp)
+
 - **⌘/** (Ctrl+Shift+/) lists every editor key with the app's other shortcuts. In the editor's text on a Mac, ⌘/ comments the line instead: the menu's **All keyboard shortcuts** opens the list from there.
 - **What it won't open:** a binary file (with NUL bytes), one that isn't UTF-8 text, a symlink that leads out of the project's folder, and a named pipe, and a file too large to send whole: about 12 MB of ordinary text, less for one full of characters that are escaped when sent (`<`, `>`, `&`, quotes, control characters). It says why. A save that has grown past that is refused, with the reason, and the file on disk stays as it was.
 
@@ -20,7 +29,7 @@ The editor is the app's own, drawn natively like the rest of it.
 The editor notices a change to a file you have open: at once for a folder on this computer, within a few seconds for one on another machine.
 
 - **You haven't changed it:** it reloads with the agent's version. Undo doesn't step back into the agent's change.
-- **You've changed it too:** it shows both side by side: theirs (on disk now) on the left, yours on the right. Take any of their changes, edit yours, then pick **Keep theirs**, **Keep yours**, or **Save the merge**. A save never overwrites a change made on disk since you last read the file: if that happens, you get the side-by-side view instead.
+- **You've changed it too:** it shows both side by side, in place of the file: theirs (on disk now) on the left, yours on the right. Take any of their changes, edit yours, then pick **Keep theirs**, **Keep yours**, or **Save the merge**. A save never overwrites a change made on disk since you last read the file: if that happens, you get the side-by-side view instead.
 - **It was deleted:** the editor says so; saving writes it again.
 
 ## Where the files come from
