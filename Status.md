@@ -32,18 +32,24 @@ The table is from earlier versions. **With the new app,** all six harnesses were
 
 | | microVM | gVisor | None |
 |---|---|---|---|
-| macOS (Apple silicon) | ✓ (Codex: up to its sign-in) | not on macOS | ✓ |
-| Linux x86-64 | ✓ Claude Code and OpenCode; the others in part | ✓ (Codex: up to its sign-in) | ✓ |
+| macOS (Apple silicon) | ✓ (Codex with a made-up login: up to its sign-in) | not on macOS | ✓ |
+| Linux x86-64 | ✓ | ✓ (Codex: up to its sign-in) | ✓ |
 | Windows 11 (x86-64) | not tried again | not on Windows | ✓ |
-| A Linux server added over ssh, with this computer's logins | ✓ | not tried | ✓ |
+| A Linux server added over ssh, with this computer's logins | ✓ (on a second, small server: Claude Code only) | not tried | ✓ |
+| A Windows PC added over ssh | not tried | not on Windows | ✓ Claude Code, once |
 
-These haven't been tried since the changes, or not at all:
+The tests drive the real app on a desktop that draws no window. On a real screen it was used by hand on macOS, and tried with its real windows on Windows. On Windows the last full round ran before the release's last fixes.
 
-- microVMs on Windows, dev containers anywhere, and gVisor on a machine added over ssh;
-- on Windows: the harnesses with real logins, the question the uninstaller asks, and projects made to attack the machine;
-- a terminal from a Windows PC to a real ssh server while the network drops (tried with a stand-in for the server);
-- an answer from one of OpenCode's free models inside a microVM (their limit was reached);
-- typing Chinese, Japanese or Korean in the app on Linux.
+With real logins: Claude Code, agy, Codex and Copilot CLI answered on macOS, without isolation and in a microVM, and OpenCode with a paid model; Claude Code answered once on a server, with this computer's login.
+
+These haven't been tried with this version, or not at all:
+
+- **Sandboxes:** microVMs on Windows; dev containers anywhere; gVisor on a machine added over ssh.
+- **Logins:** real logins on Windows, and agy's reused login there; on servers, real logins for the harnesses other than Claude Code; an answer from one of OpenCode's free models inside a microVM (their limit was reached each time).
+- **Windows:** random use on its real windows (it ran for an hour on the windowless desktop); the question the uninstaller asks; other display scalings; a real power-off; projects made to attack the machine.
+- **Other machines:** a terminal from a Windows PC to a real ssh server while the network drops (tried with a stand-in for the server); a Windows PC as the other machine with any harness but Claude Code; OpenCode's tasks on a server.
+- **Approving what a project's `.agentyard.yaml` asks for** was tried on macOS without isolation, not on Linux, on Windows or for an agent on another machine.
+- **Linux:** typing Chinese, Japanese or Korean in the app; Linux on arm64 with this version.
 
 The end-to-end scenario (one agent asks another for an API change, which makes it and replies) passes through the real binary, including a delegation of over two minutes, a killed agent, a closed window and a daemon restart mid-task. See [[Development]].
 
